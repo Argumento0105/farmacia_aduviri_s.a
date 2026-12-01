@@ -1,0 +1,94 @@
+{% extends "account/layout.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import status_badge %}
+
+{% block title %}Pedido {{ order.code }} · Aduviri Farmacia{% endblock %}
+
+{% block account_content %}
+<div class="account-welcome">
+  <div>
+    <span class="eyebrow">Detalle del pedido</span>
+    <h1>{{ order.code }}</h1>
+    <p>Realizado el {{ order.created_at|datetime_label }} · {{ order.item_count }} producto{{ '' if order.item_count == 1 else 's' }}</p>
+  </div>
+  <div style="display:flex; align-items:center; gap:10px;">
+    {{ status_badge(order) }}
+    <a class="btn btn--outline btn--sm" href="{{ url_for('account.orders') }}">{{ icon('arrow-left', 14) }} Volver</a>
+  </div>
+</div>
+
+<section class="account-card">
+  <div class="account-card__head">
+    <h2>Seguimiento del pedido</h2>
+    <span class="muted" style="font-size:10.5px;">{{ order.status_description }}</span>
+  </div>
+  {% if order.status == 'cancelado' %}
+    <div class="order-cancelled">{{ icon('x-circle', 18) }} Este pedido fue cancelado. Si tienes dudas, contáctanos por WhatsApp.</div>
+  {% else %}
+    <div class="order-timeline">
+      {% for step in steps %}
+        <div class="timeline-step {{ 'is-done' if step.done }} {{ 'is-active' if step.active }}">
+          <span class="timeline-step__dot">{% if step.done %}{{ icon('check', 10) }}{% else %}{{ loop.index }}{% endif %}</span>
+          <span>{{ step.label }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+<div class="product-sections__grid">
+  <section class="account-card">
+    <div class="account-card__head">
+      <h2>Productos del pedido</h2>
+      <span class="badge badge--neutral">{{ order.payment_label }}</span>
+    </div>
+    <div class="order-list">
+      {% for item in order.items %}
+        <div class="order-row" style="grid-template-columns: minmax(0,1fr) auto;">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <span class="order-preview__icon">{{ icon(item.product.category.icon if item.product else 'pill', 17) }}</span>
+            <div class="order-row__main">
+              <strong>{{ item.product_name }}</strong>
+              <span>{{ item.presentation or item.sku }} · {{ item.quantity }} × {{ item.unit_price|money }}</span>
+            </div>
+          </div>
+          <span class="order-row__total">{{ item.subtotal|money }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="summary-rows" style="margin-top: 16px;">
+      <div class="summary-row"><span>Subtotal</span><strong>{{ order.subtotal|money }}</strong></div>
+      <div class="summary-row"><span>Envío</span><strong>{{ 'Gratis' if order.delivery_fee == 0 else order.delivery_fee|money }}</strong></div>
+    </div>
+    <div class="summary-total">
+      <span>Total</span>
+      <strong>{{ order.total|money }}</strong>
+    </div>
+    {% if order.requires_prescription %}
+      <div class="prescription-note" style="margin-top: 6px;">
+        {{ icon('file-text', 17) }}
+        <div><strong>Pedido con receta médica</strong><p>Presenta la receta al repartidor. El farmacéutico verificará la indicación antes de la entrega.</p></div>
+      </div>
+    {% endif %}
+  </section>
+
+  <aside class="account-card">
+    <div class="account-card__head">
+      <h2>Datos de entrega</h2>
+    </div>
+    <div class="footer-contact" style="margin-top: 0; gap: 11px;">
+      <span style="color: var(--ink-2); font-size: 11.5px;">{{ icon('user', 15) }} {{ order.user.full_name }}</span>
+      <span style="color: var(--ink-2); font-size: 11.5px;">{{ icon('phone', 15) }} {{ order.contact_phone }}</span>
+      <span style="color: var(--ink-2); font-size: 11.5px;">{{ icon('map-pin', 15) }} {{ order.delivery_address }}, {{ order.delivery_city }}</span>
+      {% if order.delivery_reference %}
+        <span style="color: var(--muted); font-size: 10.5px;">{{ icon('info', 15) }} {{ order.delivery_reference }}</span>
+      {% endif %}
+      <span style="color: var(--ink-2); font-size: 11.5px;">{{ icon('wallet', 15) }} {{ order.payment_label }}</span>
+      {% if order.notes %}
+        <span style="color: var(--muted); font-size: 10.5px;">{{ icon('file-text', 15) }} {{ order.notes }}</span>
+      {% endif %}
+    </div>
+    <a class="btn btn--outline btn--block" style="margin-top: 18px;" href="https://wa.me/59171234567" target="_blank" rel="noopener">{{ icon('phone', 16) }} Contactar a la farmacia</a>
+  </aside>
+</div>
+{% endblock %}

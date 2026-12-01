@@ -1,0 +1,153 @@
+{% extends "admin/base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import stock_badge %}
+
+{% block title %}Productos{% endblock %}
+{% block page_title %}Productos{% endblock %}
+{% block page_subtitle %}Administra el catálogo de la tienda{% endblock %}
+
+{% block content %}
+<div class="summary-pills">
+  <a class="summary-pill {{ 'is-active' if not status }}" href="{{ url_for('admin.products', q=q or None, categoria=category_id) }}">
+    <span class="summary-pill__icon">{{ icon('package', 16) }}</span>
+    <div><strong>{{ summary.total }}</strong><span>Total activos</span></div>
+  </a>
+  <a class="summary-pill {{ 'is-active' if status == 'bajo' }}" href="{{ url_for('admin.products', q=q or None, categoria=category_id, estado='bajo') }}">
+    <span class="summary-pill__icon summary-pill__icon--warn">{{ icon('alert-triangle', 16) }}</span>
+    <div><strong>{{ summary.low }}</strong><span>Stock bajo</span></div>
+  </a>
+  <a class="summary-pill {{ 'is-active' if status == 'agotados' }}" href="{{ url_for('admin.products', q=q or None, categoria=category_id, estado='agotados') }}">
+    <span class="summary-pill__icon summary-pill__icon--danger">{{ icon('x-circle', 16) }}</span>
+    <div><strong>{{ summary.out }}</strong><span>Agotados</span></div>
+  </a>
+  <a class="summary-pill" href="{{ url_for('admin.inventory', estado='vencer') }}">
+    <span class="summary-pill__icon summary-pill__icon--amber">{{ icon('clock', 16) }}</span>
+    <div><strong>{{ summary.expiring }}</strong><span>Por vencer</span></div>
+  </a>
+</div>
+
+<section class="panel">
+  <div class="panel__head panel__head--toolbar">
+    <form class="toolbar" method="get" action="{{ url_for('admin.products') }}">
+      <div class="search-field">
+        {{ icon('search', 16) }}
+        <input type="search" name="q" value="{{ q }}" placeholder="Buscar por nombre, SKU o laboratorio" aria-label="Buscar productos">
+      </div>
+      <select class="filter-select" name="categoria" aria-label="Filtrar por categoría" onchange="this.form.submit()">
+        <option value="">Todas las categorías</option>
+        {% for category in categories %}
+          <option value="{{ category.id }}" {{ 'selected' if category_id == category.id }}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+      <select class="filter-select" name="estado" aria-label="Filtrar por estado" onchange="this.form.submit()">
+        <option value="">Todos los estados</option>
+        <option value="activos" {{ 'selected' if status == 'activos' }}>Activos</option>
+        <option value="inactivos" {{ 'selected' if status == 'inactivos' }}>Inactivos</option>
+        <option value="bajo" {{ 'selected' if status == 'bajo' }}>Stock bajo</option>
+        <option value="agotados" {{ 'selected' if status == 'agotados' }}>Agotados</option>
+      </select>
+      <button class="btn btn--outline btn--sm" type="submit">{{ icon('filter', 14) }} Filtrar</button>
+      {% if q or category_id or status %}
+        <a class="btn btn--ghost btn--sm" href="{{ url_for('admin.products') }}">Limpiar</a>
+      {% endif %}
+    </form>
+    <a class="btn btn--primary btn--sm" href="{{ url_for('admin.product_new') }}">{{ icon('plus', 15) }} Nuevo producto</a>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Categoría</th>
+          <th>Precio</th>
+          <th>Stock</th>
+          <th>Estado</th>
+          <th class="table-actions-head">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+          <tr>
+            <td>
+              <div class="table-product">
+                <span class="table-product__icon">{{ icon(product.category.icon if product.category else 'pill', 20) }}</span>
+                <div class="table-product__info">
+                  <strong>{{ product.name }}</strong>
+                  <span>{{ product.sku }}{% if product.laboratory %} · {{ product.laboratory }}{% endif %}</span>
+                </div>
+              </div>
+            </td>
+            <td class="table-muted">{{ product.category.name if product.category else '—' }}</td>
+            <td>
+              <div class="table-price">
+                <strong>{{ product.price|money }}</strong>
+                {% if product.on_sale %}<span>-{{ product.discount_percent }}%</span>{% endif %}
+              </div>
+            </td>
+            <td>
+              <div class="table-stock">
+                <strong class="{{ 'is-danger' if product.is_out_of_stock else ('is-warn' if product.is_low_stock else '') }}">{{ product.stock }}</strong>
+                <span>mín. {{ product.min_stock }}</span>
+              </div>
+            </td>
+            <td>
+              {% if product.is_active %}
+                {{ stock_badge(product) }}
+              {% else %}
+                <span class="badge badge--neutral">Inactivo</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="table-actions">
+                <a class="btn-icon" href="{{ url_for('admin.product_edit', product_id=product.id) }}" title="Editar producto">{{ icon('edit', 15) }}</a>
+                <form action="{{ url_for('admin.product_toggle', product_id=product.id) }}" method="post" data-confirm="{{ '¿Desactivar' if product.is_active else '¿Activar' }} el producto «{{ product.name }}»?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn-icon {{ 'btn-icon--danger' if product.is_active else '' }}" type="submit" title="{{ 'Desactivar' if product.is_active else 'Activar' }}">
+                    {{ icon('x-circle' if product.is_active else 'check-circle', 15) }}
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="table-empty">
+              No se encontraron productos con los filtros seleccionados.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagination.pages > 1 %}
+    <div class="admin-pagination">
+      <span class="admin-pagination__info">Página {{ pagination.page }} de {{ pagination.pages }} · {{ pagination.total }} productos</span>
+      <div class="admin-pagination__links">
+        {% if pagination.has_prev %}
+          <a href="{{ url_for('admin.products', page=pagination.prev_num, q=q or None, categoria=category_id, estado=status or None) }}">{{ icon('chevron-left', 15) }}</a>
+        {% else %}
+          <span class="is-disabled">{{ icon('chevron-left', 15) }}</span>
+        {% endif %}
+        {% for page in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+          {% if page %}
+            {% if page == pagination.page %}
+              <span class="is-active">{{ page }}</span>
+            {% else %}
+              <a href="{{ url_for('admin.products', page=page, q=q or None, categoria=category_id, estado=status or None) }}">{{ page }}</a>
+            {% endif %}
+          {% else %}
+            <span class="is-disabled">…</span>
+          {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+          <a href="{{ url_for('admin.products', page=pagination.next_num, q=q or None, categoria=category_id, estado=status or None) }}">{{ icon('chevron-right', 15) }}</a>
+        {% else %}
+          <span class="is-disabled">{{ icon('chevron-right', 15) }}</span>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

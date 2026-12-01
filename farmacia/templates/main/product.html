@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import product_card %}
+
+{% block title %}{{ product.name }} · Aduviri Farmacia{% endblock %}
+{% block description %}{{ product.description[:150] if product.description else product.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="breadcrumb" style="padding-top: 24px;" aria-label="Miga de pan">
+    <a href="{{ url_for('main.index') }}">Inicio</a>
+    {{ icon('chevron-right', 12) }}
+    <a href="{{ url_for('main.catalog') }}">Catálogo</a>
+    {{ icon('chevron-right', 12) }}
+    <a href="{{ url_for('main.catalog', categoria=product.category.slug) }}">{{ product.category.name }}</a>
+    {{ icon('chevron-right', 12) }}
+    <span>{{ product.name }}</span>
+  </nav>
+
+  <div class="product-detail">
+    <div class="product-gallery">
+      <div class="product-gallery__badges">
+        {% if product.on_sale %}<span class="badge badge--sale">-{{ product.discount_percent }}% descuento</span>{% endif %}
+        {% if product.requires_prescription %}<span class="badge badge--rx">Requiere receta</span>{% endif %}
+      </div>
+      <div class="product-gallery__icon">{{ icon(product.category.icon, 100, '', 1.2) }}</div>
+      <div class="product-gallery__note">{{ icon('shield-check', 14) }} Producto original · {{ product.laboratory or 'Aduviri Farmacia' }}</div>
+    </div>
+
+    <div class="product-info">
+      <span class="product-info__category">{{ product.category.name }}</span>
+      <h1>{{ product.name }}</h1>
+      <div class="product-info__meta">
+        <span>{{ icon('package', 13) }} {{ product.presentation or 'Presentación estándar' }}</span>
+        {% if product.laboratory %}<span class="dot"></span><span>{{ product.laboratory }}</span>{% endif %}
+        <span class="dot"></span><span>SKU {{ product.sku }}</span>
+      </div>
+
+      <div class="product-price-block">
+        <strong>{{ product.price|money }}</strong>
+        {% if product.on_sale %}
+          <s>{{ product.compare_at_price|money }}</s>
+          <span class="badge badge--sale">Ahorras {{ (product.compare_at_price - product.price)|money }}</span>
+        {% endif %}
+      </div>
+
+      <div class="product-info__stock">
+        <span class="stock-dot {{ 'stock-dot--danger' if product.is_out_of_stock else ('stock-dot--warning' if product.is_low_stock else '') }}"></span>
+        {% if product.is_out_of_stock %}
+          Producto agotado por el momento
+        {% elif product.is_low_stock %}
+          Últimas {{ product.stock }} unidades disponibles
+        {% else %}
+          Disponible · {{ product.stock }} unidades en stock
+        {% endif %}
+      </div>
+
+      {% if product.requires_prescription %}
+        <div class="prescription-note">
+          {{ icon('file-text', 18) }}
+          <div>
+            <strong>Este producto requiere receta médica</strong>
+            <p>Podrás confirmar tu pedido, pero deberás presentar la receta al momento de la entrega. Nuestro farmacéutico verificará la indicación.</p>
+          </div>
+        </div>
+      {% endif %}
+
+      <form action="{{ url_for('main.cart_add', product_id=product.id) }}" method="post" class="product-buy">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.full_path }}">
+        <div class="qty-stepper" data-qty>
+          <button type="button" aria-label="Quitar una unidad" data-qty-minus>{{ icon('minus', 15) }}</button>
+          <input type="number" name="qty" value="1" min="1" max="{{ product.stock }}" aria-label="Cantidad" data-qty-input>
+          <button type="button" aria-label="Agregar una unidad" data-qty-plus>{{ icon('plus', 15) }}</button>
+        </div>
+        <button class="btn btn--primary btn--lg" type="submit" {% if product.is_out_of_stock %}disabled{% endif %}>
+          {{ icon('bag', 18) }} {{ 'Producto agotado' if product.is_out_of_stock else 'Agregar al carrito' }}
+        </button>
+      </form>
+
+      <div class="product-perks">
+        <div class="product-perk">{{ icon('truck', 17) }} Envío gratis desde Bs. 150</div>
+        <div class="product-perk">{{ icon('shield-check', 17) }} Compra protegida</div>
+        <div class="product-perk">{{ icon('clock', 17) }} Entrega en 24–48 h</div>
+        <div class="product-perk">{{ icon('phone', 17) }} Asesoría farmacéutica</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-sections">
+    <div class="product-sections__grid">
+      <article class="content-card">
+        <h2>Descripción del producto</h2>
+        <p>{{ product.description or 'Producto disponible en Farmacia Aduviri. Consulta con nuestro equipo farmacéutico para más información.' }}</p>
+        <h3 style="margin-top: 24px;">Especificaciones</h3>
+        <table class="spec-table">
+          <tr><th>Código / SKU</th><td>{{ product.sku }}</td></tr>
+          <tr><th>Laboratorio</th><td>{{ product.laboratory or 'No especificado' }}</td></tr>
+          <tr><th>Presentación</th><td>{{ product.presentation or 'No especificada' }}</td></tr>
+          <tr><th>Categoría</th><td>{{ product.category.name }}</td></tr>
+          <tr><th>Vencimiento</th><td>{{ product.expiry_label }}</td></tr>
+          <tr><th>Requiere receta</th><td>{{ 'Sí' if product.requires_prescription else 'No' }}</td></tr>
+        </table>
+      </article>
+
+      <aside class="content-card" style="background: var(--brand-50); border-color: #d5ebe3;">
+        <span class="value-card__icon">{{ icon('stethoscope', 22) }}</span>
+        <h2 style="margin-top: 13px;">¿Tienes dudas sobre este producto?</h2>
+        <p>Nuestro equipo farmacéutico está disponible para orientarte sobre dosis, contraindicaciones y uso adecuado.</p>
+        <a class="btn btn--primary btn--block" style="margin-top: 16px;" href="https://wa.me/59171234567" target="_blank" rel="noopener">{{ icon('phone', 17) }} Consultar por WhatsApp</a>
+        <p style="margin-top: 11px; font-size: 10px; color: var(--muted); text-align: center;">Atención de lunes a domingo · 08:00 a 22:00</p>
+      </aside>
+    </div>
+  </div>
+
+  {% if related %}
+    <section class="section section--canvas" style="border-radius: 24px; padding: 38px 26px; margin-bottom: 56px;">
+      <div class="container" style="padding-inline: 0;">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">También te puede interesar</span>
+            <h2>Productos relacionados</h2>
+          </div>
+          <a class="link-more" href="{{ url_for('main.catalog', categoria=product.category.slug) }}">Ver categoría {{ icon('arrow-right', 14) }}</a>
+        </div>
+        <div class="product-grid">
+          {% for item in related %}
+            {{ product_card(item) }}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

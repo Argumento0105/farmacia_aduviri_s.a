@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import field_error %}
+
+{% block title %}Crear cuenta · Aduviri Farmacia{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="container">
+    <div class="auth-shell">
+      <aside class="auth-aside">
+        <a class="brand" href="{{ url_for('main.index') }}">
+          <span class="brand-mark">{{ icon('cross', 20, 'brand-mark__icon', 2.4) }}</span>
+          <span class="brand-text"><strong>Aduviri</strong><small>Farmacia</small></span>
+        </a>
+        <div class="auth-aside__body">
+          <span class="auth-aside__icon">{{ icon('user-plus', 27) }}</span>
+          <h2>Cuidar de tu familia empieza con un buen hábito.</h2>
+          <p>Crea tu cuenta en menos de un minuto y disfruta de una experiencia de compra más simple, segura y cercana.</p>
+          <div class="auth-benefits">
+            <span class="auth-benefit">{{ icon('check-circle', 15) }} Compra más rápido con tus datos guardados</span>
+            <span class="auth-benefit">{{ icon('check-circle', 15) }} Historial y seguimiento de pedidos</span>
+            <span class="auth-benefit">{{ icon('check-circle', 15) }} Atención farmacéutica personalizada</span>
+          </div>
+        </div>
+        <p class="auth-aside__foot">{{ university }} · {{ career }}</p>
+      </aside>
+
+      <div class="auth-main">
+        <div class="auth-main__head">
+          <h1>Crea tu cuenta</h1>
+          <p>Completa tus datos para empezar a comprar en Aduviri.</p>
+        </div>
+
+        <form class="auth-form" method="post" action="{{ url_for('auth.register') }}" novalidate>
+          {{ form.hidden_tag() }}
+          <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+
+          <div class="form-group">
+            <label class="field-label" for="full_name">Nombre completo</label>
+            {{ form.full_name(class="input" + (" has-error" if form.full_name.errors else ""), id="full_name") }}
+            {{ field_error(form.full_name) }}
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="field-label" for="email">Correo electrónico</label>
+              {{ form.email(class="input" + (" has-error" if form.email.errors else ""), id="email") }}
+              {{ field_error(form.email) }}
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="phone">Celular <span>Opcional</span></label>
+              {{ form.phone(class="input" + (" has-error" if form.phone.errors else ""), id="phone") }}
+              {{ field_error(form.phone) }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="address">Dirección de entrega <span>Opcional</span></label>
+            {{ form.address(class="input" + (" has-error" if form.address.errors else ""), id="address") }}
+            {{ field_error(form.address) }}
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="field-label" for="password">Contraseña</label>
+              {{ form.password(class="input" + (" has-error" if form.password.errors else ""), id="password") }}
+              {{ field_error(form.password) }}
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="confirm_password">Confirmar contraseña</label>
+              {{ form.confirm_password(class="input" + (" has-error" if form.confirm_password.errors else ""), id="confirm_password") }}
+              {{ field_error(form.confirm_password) }}
+            </div>
+          </div>
+
+          <label class="checkbox">
+            {{ form.terms() }}
+            <span>Acepto los términos y condiciones y la política de privacidad de Aduviri S.A.</span>
+          </label>
+          {{ field_error(form.terms) }}
+
+          <button class="btn btn--primary btn--lg btn--block auth-submit" type="submit">
+            Crear mi cuenta {{ icon('arrow-right', 17) }}
+          </button>
+        </form>
+
+        <p class="auth-switch">¿Ya tienes una cuenta? <a href="{{ url_for('auth.login') }}">Iniciar sesión</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

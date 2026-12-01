@@ -1,0 +1,97 @@
+{% extends "account/layout.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import field_error, status_badge %}
+
+{% block title %}Mi cuenta · Aduviri Farmacia{% endblock %}
+
+{% block account_content %}
+<div class="account-welcome">
+  <div>
+    <h1>Hola, {{ current_user.first_name }} 👋</h1>
+    <p>Este es tu espacio personal en Aduviri. Revisa tus pedidos y mantén tus datos actualizados.</p>
+  </div>
+  <span class="account-welcome__badge">{{ icon('shield-check', 14) }} Cliente Aduviri</span>
+</div>
+
+<div class="account-stats">
+  <div class="account-stat">
+    <span class="account-stat__icon">{{ icon('package', 18) }}</span>
+    <strong>{{ orders_total }}</strong>
+    <span>Pedidos realizados</span>
+  </div>
+  <div class="account-stat">
+    <span class="account-stat__icon">{{ icon('check-circle', 18) }}</span>
+    <strong>{{ delivered }}</strong>
+    <span>Pedidos entregados</span>
+  </div>
+  <div class="account-stat">
+    <span class="account-stat__icon">{{ icon('wallet', 18) }}</span>
+    <strong style="font-size: 18px;">{{ total_spent|money }}</strong>
+    <span>Total comprado</span>
+  </div>
+</div>
+
+<section class="account-card">
+  <div class="account-card__head">
+    <h2>Pedidos recientes</h2>
+    <a href="{{ url_for('account.orders') }}">Ver todos {{ icon('arrow-right', 13) }}</a>
+  </div>
+  {% if orders %}
+    <div class="order-list">
+      {% for order in orders %}
+        <a class="order-row" href="{{ url_for('account.order_detail', code=order.code) }}">
+          <div class="order-row__main">
+            <strong>{{ order.code }}</strong>
+            <span>{{ order.created_at|date_label }} · {{ order.item_count }} producto{{ '' if order.item_count == 1 else 's' }}</span>
+          </div>
+          {{ status_badge(order) }}
+          <span class="order-row__total">{{ order.total|money }}</span>
+          <span class="order-row__arrow">{{ icon('chevron-right', 16) }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state" style="padding: 34px 20px;">
+      <span class="empty-state__icon">{{ icon('bag', 26) }}</span>
+      <h3>Aún no tienes pedidos</h3>
+      <p>Cuando realices tu primera compra podrás seguirla desde aquí.</p>
+      <a class="btn btn--primary btn--sm" href="{{ url_for('main.catalog') }}">Explorar catálogo</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="account-card">
+  <div class="account-card__head">
+    <h2>Datos personales</h2>
+    <span class="badge badge--neutral">Miembro desde {{ member_since }}</span>
+  </div>
+  <form method="post" action="{{ url_for('account.index') }}" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-grid">
+      <div class="form-group span-2">
+        <label class="field-label" for="full_name">Nombre completo</label>
+        {{ form.full_name(class="input" + (" has-error" if form.full_name.errors else ""), id="full_name") }}
+        {{ field_error(form.full_name) }}
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="email">Correo electrónico</label>
+        {{ form.email(class="input" + (" has-error" if form.email.errors else ""), id="email") }}
+        {{ field_error(form.email) }}
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="phone">Celular</label>
+        {{ form.phone(class="input" + (" has-error" if form.phone.errors else ""), id="phone") }}
+        {{ field_error(form.phone) }}
+      </div>
+      <div class="form-group span-2">
+        <label class="field-label" for="address">Dirección de entrega</label>
+        {{ form.address(class="input" + (" has-error" if form.address.errors else ""), id="address") }}
+        {{ field_error(form.address) }}
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+      <button class="btn btn--primary" type="submit">{{ icon('check', 16) }} Guardar cambios</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

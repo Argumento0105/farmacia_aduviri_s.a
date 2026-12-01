@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Error del servidor · Aduviri Farmacia{% endblock %}
+
+{% block content %}
+<section class="error-page">
+  <div class="error-card">
+    <span class="error-card__code">500</span>
+    <h1>Algo salió mal</h1>
+    <p>Tuvimos un problema al procesar tu solicitud. Por favor intenta nuevamente en unos segundos. Si el problema continúa, contáctanos por WhatsApp.</p>
+    <div class="hero-actions" style="justify-content: center; margin-top: 20px;">
+      <a class="btn btn--primary" href="{{ url_for('main.index') }}">{{ icon('refresh', 16) }} Reintentar</a>
+      <a class="btn btn--outline" href="https://wa.me/59171234567" target="_blank" rel="noopener">{{ icon('phone', 16) }} Contactar</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

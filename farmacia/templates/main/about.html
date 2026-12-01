@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Nosotros · Aduviri Farmacia{% endblock %}
+
+{% block content %}
+<section class="about-hero">
+  <div class="container">
+    <div class="about-hero__grid">
+      <div>
+        <span class="eyebrow">Sobre Aduviri</span>
+        <h1>Una farmacia cercana, comprometida con tu bienestar.</h1>
+        <p>Somos Aduviri S.A., una farmacia alteña que combina atención humana, productos de calidad y tecnología para que cuidar de tu salud sea más simple.</p>
+        <div class="hero-actions">
+          <a class="btn btn--white" href="{{ url_for('main.catalog') }}">Conocer el catálogo {{ icon('arrow-right', 16) }}</a>
+          <a class="btn btn--ghost" href="#contacto">Contacto y horarios</a>
+        </div>
+      </div>
+      <div class="about-hero__stats">
+        <div class="about-stat"><strong>40+</strong><span>Productos disponibles</span></div>
+        <div class="about-stat"><strong>6</strong><span>Categorías de cuidado</span></div>
+        <div class="about-stat"><strong>7 días</strong><span>Atención semanal</span></div>
+        <div class="about-stat"><strong>100%</strong><span>Productos originales</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Nuestros valores</span>
+        <h2>Lo que nos mueve cada día</h2>
+      </div>
+    </div>
+    <div class="values-grid">
+      <article class="value-card">
+        <span class="value-card__icon">{{ icon('heart-pulse', 22) }}</span>
+        <h3>Vocación de servicio</h3>
+        <p>Escuchamos y orientamos a cada persona con respeto, empatía y responsabilidad profesional.</p>
+      </article>
+      <article class="value-card">
+        <span class="value-card__icon">{{ icon('shield-check', 22) }}</span>
+        <h3>Confianza y transparencia</h3>
+        <p>Ofrecemos productos originales, con precios claros y trazabilidad en cada etapa de la compra.</p>
+      </article>
+      <article class="value-card">
+        <span class="value-card__icon">{{ icon('sparkles', 22) }}</span>
+        <h3>Innovación con propósito</h3>
+        <p>Usamos la tecnología para acercar la farmacia a tu hogar sin perder el trato humano que nos caracteriza.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--canvas">
+  <div class="container">
+    <div class="about-story">
+      <div class="about-story__visual">
+        <span class="about-story__badge">{{ icon('shield-check', 15) }} Cuidado responsable desde El Alto</span>
+        {{ icon('cross', 150, '', 1.1) }}
+      </div>
+      <div>
+        <span class="eyebrow">Nuestra historia</span>
+        <h2>Una farmacia pensada para la vida real.</h2>
+        <p>Farmacia Aduviri nace en la ciudad de El Alto con una idea simple: que acceder a medicamentos y productos de cuidado personal sea fácil, seguro y cercano. Atendemos a familias, estudiantes y trabajadores que necesitan una solución confiable sin complicaciones.</p>
+        <p>Hoy damos un paso más con nuestra tienda en línea, para que puedas comprar desde casa y recibir tus productos con la misma atención que encontrarías en nuestro mostrador.</p>
+        <ul>
+          <li>{{ icon('check-circle', 15) }} Atención farmacéutica durante todo el horario de la tienda.</li>
+          <li>{{ icon('check-circle', 15) }} Productos de laboratorios reconocidos y registro sanitario vigente.</li>
+          <li>{{ icon('check-circle', 15) }} Entrega coordinada en El Alto y zonas cercanas.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contacto">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Estamos para ayudarte</span>
+        <h2>Contacto y horarios</h2>
+        <p>Visítanos, llámanos o escríbenos. Nuestro equipo farmacéutico responderá tus consultas.</p>
+      </div>
+    </div>
+    <div class="contact-grid">
+      <article class="contact-card">
+        {{ icon('map-pin', 23) }}
+        <strong>Dirección</strong>
+        <p>{{ brand_address }}</p>
+      </article>
+      <article class="contact-card">
+        {{ icon('phone', 23) }}
+        <strong>Teléfono y WhatsApp</strong>
+        <a href="tel:{{ brand_phone|replace(' ', '') }}">{{ brand_phone }}</a>
+        <a href="https://wa.me/59171234567" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+      </article>
+      <article class="contact-card">
+        {{ icon('clock', 23) }}
+        <strong>Horario de atención</strong>
+        <p>{{ brand_schedule }}</p>
+        <a href="mailto:{{ brand_email }}">{{ brand_email }}</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="content-card" style="display:flex; align-items:center; gap:22px; flex-wrap:wrap; background: var(--brand-50); border-color: #d5ebe3;">
+      <span class="value-card__icon" style="width:56px; height:56px;">{{ icon('cross', 28) }}</span>
+      <div style="flex:1; min-width:260px;">
+        <span class="eyebrow" style="margin-bottom:4px;">Proyecto académico</span>
+        <h2 style="font-size:19px;">Ingeniería de Sistemas · Universidad Pública de El Alto (UPEA)</h2>
+        <p style="margin-top:5px;">Esta plataforma fue desarrollada como proyecto académico para Aduviri S.A., aplicando Flask, SQLAlchemy, migraciones con Alembic y una API documentada con Flask-Ninja.</p>
+      </div>
+      <span class="badge badge--brand">UPEA · 2026</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import field_error %}
+
+{% block title %}Iniciar sesión · Aduviri Farmacia{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="container">
+    <div class="auth-shell">
+      <aside class="auth-aside">
+        <a class="brand" href="{{ url_for('main.index') }}">
+          <span class="brand-mark">{{ icon('cross', 20, 'brand-mark__icon', 2.4) }}</span>
+          <span class="brand-text"><strong>Aduviri</strong><small>Farmacia</small></span>
+        </a>
+        <div class="auth-aside__body">
+          <span class="auth-aside__icon">{{ icon('heart-pulse', 27) }}</span>
+          <h2>Tu salud merece una atención cercana.</h2>
+          <p>Accede a tu cuenta para comprar más rápido, revisar tus pedidos y recibir una atención pensada para ti.</p>
+          <div class="auth-benefits">
+            <span class="auth-benefit">{{ icon('check-circle', 15) }} Seguimiento de tus pedidos en tiempo real</span>
+            <span class="auth-benefit">{{ icon('check-circle', 15) }} Datos de entrega guardados de forma segura</span>
+            <span class="auth-benefit">{{ icon('check-circle', 15) }} Ofertas y recomendaciones personalizadas</span>
+          </div>
+        </div>
+        <p class="auth-aside__foot">{{ university }} · {{ career }}</p>
+      </aside>
+
+      <div class="auth-main">
+        <div class="auth-main__head">
+          <h1>Bienvenido de nuevo</h1>
+          <p>Ingresa a tu cuenta para continuar con tu compra.</p>
+        </div>
+
+        <form class="auth-form" method="post" action="{{ url_for('auth.login') }}" novalidate>
+          {{ form.hidden_tag() }}
+          <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+
+          <div class="form-group">
+            <label class="field-label" for="email">Correo electrónico</label>
+            {{ form.email(class="input" + (" has-error" if form.email.errors else ""), id="email") }}
+            {{ field_error(form.email) }}
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="password">Contraseña</label>
+            {{ form.password(class="input" + (" has-error" if form.password.errors else ""), id="password") }}
+            {{ field_error(form.password) }}
+          </div>
+
+          <div class="auth-form__row">
+            <label class="checkbox">{{ form.remember() }} <span>Recordarme</span></label>
+            <a href="mailto:{{ brand_email }}?subject=Recuperar%20acceso">¿Olvidaste tu contraseña?</a>
+          </div>
+
+          <button class="btn btn--primary btn--lg btn--block auth-submit" type="submit">
+            Ingresar a mi cuenta {{ icon('arrow-right', 17) }}
+          </button>
+        </form>
+
+        <p class="auth-switch">¿Aún no tienes cuenta? <a href="{{ url_for('auth.register') }}">Crear una cuenta</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

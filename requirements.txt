@@ -1,0 +1,12 @@
+Flask==3.1.3
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.1.0
+Flask-Login==0.6.3
+Flask-WTF==1.3.0
+flask-ninja==1.3.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+email-validator==2.4.0
+
+# Servidor WSGI para ejecucion nativa en Windows
+waitress==3.0.2

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Mi carrito · Aduviri Farmacia{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="breadcrumb" style="padding-top: 24px;" aria-label="Miga de pan">
+    <a href="{{ url_for('main.index') }}">Inicio</a>
+    {{ icon('chevron-right', 12) }}
+    <a href="{{ url_for('main.catalog') }}">Catálogo</a>
+    {{ icon('chevron-right', 12) }}
+    <span>Carrito</span>
+  </nav>
+
+  <div class="cart-page">
+    <div class="section-head" style="margin-bottom: 0;">
+      <div>
+        <span class="eyebrow">Tu pedido</span>
+        <h1 style="font-size: clamp(28px, 4vw, 38px);">Carrito de compras</h1>
+        <p>Revisa tus productos antes de confirmar la entrega.</p>
+      </div>
+      <a class="link-more" href="{{ url_for('main.catalog') }}">{{ icon('arrow-left', 14) }} Seguir comprando</a>
+    </div>
+
+    {% if cart.has_items %}
+      <div class="cart-layout">
+        <div>
+          <div class="cart-card">
+            <div class="cart-card__head">
+              <h2>Productos ({{ cart.count }})</h2>
+              <span>Stock verificado</span>
+            </div>
+            {% for item in cart['items'] %}
+              <div class="cart-item">
+                <a class="cart-item__media" href="{{ url_for('main.product_detail', slug=item.product.slug) }}">
+                  {{ icon(item.product.category.icon, 38) }}
+                </a>
+                <div class="cart-item__info">
+                  <span class="product-category">{{ item.product.category.name }}</span>
+                  <h3><a href="{{ url_for('main.product_detail', slug=item.product.slug) }}">{{ item.product.name }}</a></h3>
+                  <p>{{ item.product.presentation or item.product.laboratory }} · {{ item.product.price|money }} c/u</p>
+                  <div class="cart-item__actions">
+                    <form action="{{ url_for('main.cart_remove', product_id=item.product.id) }}" method="post">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="cart-item__remove" type="submit">{{ icon('trash', 13) }} Eliminar</button>
+                    </form>
+                    {% if item.product.requires_prescription %}
+                      <span class="badge badge--rx">Receta</span>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="cart-item__right">
+                  <strong>{{ item.subtotal|money }}</strong>
+                  <form action="{{ url_for('main.cart_update', product_id=item.product.id) }}" method="post" style="display:flex; align-items:center; gap:5px;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="qty-stepper" data-qty>
+                      <button type="button" aria-label="Quitar una unidad" data-qty-minus>{{ icon('minus', 12) }}</button>
+                      <input type="number" name="qty" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" aria-label="Cantidad de {{ item.product.name }}" data-qty-input>
+                      <button type="button" aria-label="Agregar una unidad" data-qty-plus>{{ icon('plus', 12) }}</button>
+                    </div>
+                    <button class="btn btn--sm btn--outline" type="submit" title="Actualizar cantidad">{{ icon('refresh', 13) }}</button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          {% if cart.has_prescription %}
+            <div class="prescription-note" style="margin-top: 15px;">
+              {{ icon('file-text', 19) }}
+              <div>
+                <strong>Tu pedido incluye productos con receta</strong>
+                <p>Al confirmar la compra deberás aceptar que presentarás la receta médica al momento de la entrega. Sin ella, el farmacéutico no podrá dispensar el medicamento.</p>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <aside class="cart-summary">
+          <h2>Resumen del pedido</h2>
+          <div class="summary-rows">
+            <div class="summary-row"><span>Subtotal ({{ cart.count }} productos)</span><strong>{{ cart.subtotal|money }}</strong></div>
+            <div class="summary-row"><span>Envío</span><strong>{{ 'Gratis' if cart.delivery_fee == 0 else cart.delivery_fee|money }}</strong></div>
+          </div>
+          <div class="free-shipping" style="margin-top: 14px;">
+            {% if cart.missing_for_free_shipping > 0 %}
+              <p>{{ icon('truck', 14) }} Te faltan {{ cart.missing_for_free_shipping|money }} para envío gratis</p>
+            {% else %}
+              <p>{{ icon('check-circle', 14) }} ¡Felicidades! Tienes envío gratis</p>
+            {% endif %}
+            <div class="progress"><span style="width: {{ cart.free_shipping_progress }}%;"></span></div>
+          </div>
+          <div class="summary-total">
+            <span>Total</span>
+            <strong>{{ cart.total|money }}</strong>
+          </div>
+          <a class="btn btn--primary btn--lg btn--block" href="{{ url_for('main.checkout') }}">
+            Continuar con la compra {{ icon('arrow-right', 17) }}
+          </a>
+          <p class="summary-note">{{ icon('lock', 13) }} Compra protegida. Coordinaremos la entrega contigo después de confirmar el pedido.</p>
+          <a class="cart-continue" href="{{ url_for('main.catalog') }}">{{ icon('arrow-left', 14) }} Seguir comprando</a>
+        </aside>
+      </div>
+    {% else %}
+      <div class="empty-state" style="margin-top: 30px;">
+        <span class="empty-state__icon">{{ icon('bag', 30) }}</span>
+        <h3>Tu carrito está vacío</h3>
+        <p>Explora nuestro catálogo y agrega los productos que necesitas. Estamos aquí para cuidar de tu salud.</p>
+        <a class="btn btn--primary" href="{{ url_for('main.catalog') }}">Explorar productos {{ icon('arrow-right', 16) }}</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

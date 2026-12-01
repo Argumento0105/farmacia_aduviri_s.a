@@ -1,0 +1,271 @@
+# Aduviri Farmacia · E-commerce de farmacia
+
+Tienda en línea completa para **Aduviri S.A.**, una farmacia ubicada en El Alto (Bolivia).
+Incluye catálogo de productos, carrito, checkout, cuentas de cliente y un panel
+administrativo con control de inventario, pedidos y métricas de venta.
+
+El proyecto está construido con **Flask + Flask-Ninja + SQLAlchemy + Alembic**, con una
+interfaz en español, precios en bolivianos (Bs.) y diseño responsive.
+
+> Proyecto académico desarrollado para **Aduviri S.A.**
+> **Ingeniería de Sistemas · Universidad Pública de El Alto (UPEA) — 2026**
+
+---
+
+## Características
+
+### Tienda
+- Página de inicio con hero, categorías, productos destacados y ofertas.
+- Catálogo con búsqueda, filtros por categoría, ofertas y productos con receta.
+- Ficha de producto con presentación, laboratorio, stock y descuentos.
+- Carrito de compras por sesión con control de cantidades.
+- Checkout con datos de entrega, referencia, notas y método de pago
+  (efectivo, QR o tarjeta).
+- Envío gratis a partir de **Bs. 150**; caso contrario, **Bs. 10**.
+- Registro e inicio de sesión de clientes.
+- Área de cuenta: perfil editable, historial y detalle de pedidos.
+
+### Panel administrativo
+- Dashboard con métricas del mes, gráfico de movimientos de inventario,
+  alertas de stock/vencimiento y pedidos recientes.
+- Gestión de productos (crear, editar, activar/desactivar).
+- Gestión de categorías (crear, editar, ordenar y activar/desactivar).
+- Inventario con ajustes de stock (entradas/salidas) y trazabilidad de movimientos.
+- Gestión de pedidos con cambio de estado y devolución automática de stock al cancelar.
+- Gestión de clientes (activar/desactivar cuentas).
+- Acceso restringido por rol de administrador.
+
+### API
+- API documentada con **Flask-Ninja** (OpenAPI 3.1) en `/api/docs`.
+- Endpoints de productos, categorías, carrito, salud del servicio y métricas.
+
+---
+
+## Tecnologías
+
+| Capa | Herramienta |
+| --- | --- |
+| Framework web | Flask 3.1 |
+| API + OpenAPI | Flask-Ninja 1.3 + Pydantic 2 |
+| ORM | SQLAlchemy (Flask-SQLAlchemy) |
+| Migraciones | Alembic (Flask-Migrate) |
+| Autenticación | Flask-Login |
+| Formularios / CSRF | Flask-WTF |
+| Base de datos | SQLite por defecto · PostgreSQL opcional |
+| Frontend | Jinja2 + CSS y JavaScript propios (sin frameworks) |
+
+---
+
+## Estructura del proyecto
+
+```
+ecomerce-farmacia/
+├─ farmacia/
+│  ├─ __init__.py          # Fábrica de la app, blueprints, filtros y errores
+│  ├─ config.py            # Configuración y datos institucionales
+│  ├─ extensions.py        # db, migrate, login_manager, csrf
+│  ├─ models.py            # User, Category, Product, Order, OrderItem, StockMovement
+│  ├─ forms.py             # Formularios WTForms
+│  ├─ services.py          # Métricas, alertas y datos del dashboard
+│  ├─ utils.py             # Carrito, formato de dinero, slugs, helpers
+│  ├─ api.py               # API Flask-Ninja + esquemas Pydantic
+│  ├─ cli.py               # Comando `seed` con datos de demostración
+│  ├─ blueprints/
+│  │  ├─ main.py           # Tienda, catálogo, carrito y checkout
+│  │  ├─ auth.py           # Login, registro y logout
+│  │  ├─ account.py        # Cuenta de cliente y pedidos
+│  │  └─ admin.py          # Panel administrativo
+│  ├─ templates/           # Vistas Jinja2 (main, auth, account, admin, errors)
+│  └─ static/
+│     ├─ css/              # base.css, store.css, admin.css
+│     ├─ js/               # store.js, admin.js
+│     └─ img/              # favicon.svg
+├─ migrations/             # Migraciones Alembic
+├─ instance/               # Base de datos SQLite (no versionar)
+├─ tests/                  # Pruebas con unittest
+├─ run.py                  # Punto de entrada de desarrollo
+├─ wsgi.py                 # Punto de entrada para producción (WSGI)
+├─ requirements.txt
+└─ .env.example
+```
+
+---
+
+## Requisitos
+
+- Python **3.12** o superior
+- `pip` y `venv`
+
+---
+
+## Instalación
+
+### Instalación rápida en Windows (recomendada)
+
+1. Instala **Python 3.12** marcando *Add python.exe to PATH*.
+2. Doble clic en **`instalar.bat`** (crea el entorno, instala dependencias,
+   genera `.env`, crea la base de datos y carga los datos demo).
+3. Doble clic en **`iniciar.bat`** (abre <http://127.0.0.1:5000>).
+
+La guía completa, con solución de problemas y opciones de puerto, está en
+**[`LEEME.md`](LEEME.md)** (versión de bolsillo: [`LEEME.txt`](LEEME.txt)).
+
+### Instalación manual paso a paso
+
+### 1. Crear y activar el entorno virtual
+
+**Windows (PowerShell):**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux:**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 2. Instalar dependencias
+
+```powershell
+pip install -r requirements.txt
+```
+
+### 3. Configurar variables de entorno
+
+Copia el archivo de ejemplo y ajusta la clave secreta:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Variables disponibles:
+
+| Variable | Descripción | Valor por defecto |
+| --- | --- | --- |
+| `SECRET_KEY` | Clave para sesiones y CSRF | clave de desarrollo |
+| `FLASK_APP` | App para el CLI de Flask | `run.py` |
+| `FLASK_DEBUG` | Modo depuración | `1` |
+| `DATABASE_URL` | Cadena de conexión (opcional) | SQLite en `instance/` |
+
+Si no defines `DATABASE_URL`, se usa **SQLite** en `instance/farmacia.db`.
+Para PostgreSQL:
+
+```env
+DATABASE_URL=postgresql+psycopg://usuario:clave@localhost:5432/aduviri_farmacia
+```
+
+### 4. Crear el esquema de base de datos
+
+```powershell
+.\.venv\Scripts\flask.exe --app run.py db upgrade
+```
+
+### 5. Cargar datos de demostración
+
+```powershell
+.\.venv\Scripts\flask.exe --app run.py seed
+```
+
+Esto crea 6 categorías, 38 productos, 8 cuentas y 11 pedidos con movimientos
+de inventario de los últimos 12 meses.
+
+### 6. Ejecutar la aplicación
+
+```powershell
+.\.venv\Scripts\flask.exe --app run.py run --debug
+```
+
+Abre <http://127.0.0.1:5000>.
+
+---
+
+## Cuentas de demostración
+
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| Administrador | `admin@aduvirisa.com` | `Admin123!` |
+| Cliente | `cliente@demo.com` | `Demo123!` |
+
+Panel administrativo: <http://127.0.0.1:5000/admin>
+Documentación de la API: <http://127.0.0.1:5000/api/docs>
+
+---
+
+## API
+
+La API está disponible bajo el prefijo `/api`:
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `GET` | `/api/health` | Estado del servicio |
+| `GET` | `/api/products?q=&category=&limit=` | Listar/buscar productos activos |
+| `GET` | `/api/products/<id>` | Detalle de un producto |
+| `GET` | `/api/categories` | Categorías con conteo de productos |
+| `GET` | `/api/cart` | Resumen del carrito de la sesión |
+| `GET` | `/api/stats` | Métricas del panel (requiere sesión admin) |
+
+La documentación interactiva (Swagger UI) está en `/api/docs/`.
+
+---
+
+## Pruebas
+
+El proyecto incluye una suite ligera con `unittest` (sin dependencias extra).
+Las pruebas usan una base de datos SQLite temporal, por lo que no afectan los
+datos de demostración:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+---
+
+## Reglas de negocio
+
+- **Envío:** Bs. 10; gratis desde Bs. 150 de subtotal.
+- **Stock:** se descuenta al confirmar el pedido y se devuelve al cancelarlo.
+- **Receta:** los pedidos con medicamentos que la requieren piden confirmación
+  del cliente al finalizar la compra.
+- **Roles:** solo las cuentas con rol `admin` acceden al panel.
+- **Estados de pedido:** pendiente → preparando → en camino → entregado;
+  cancelado disponible mientras el pedido no esté cerrado.
+
+---
+
+## Seguridad
+
+- Contraseñas con hash (`werkzeug.security`).
+- Protección CSRF en todos los formularios (Flask-WTF).
+- Cookies de sesión `HttpOnly` y `SameSite=Lax`.
+- Validación de redirecciones internas y control de acceso por rol.
+- Cabeceras de seguridad básicas (`X-Content-Type-Options`, `X-Frame-Options`,
+  `Referrer-Policy`).
+
+---
+
+## Producción
+
+Para servir la aplicación con un servidor WSGI:
+
+```powershell
+pip install gunicorn   # o waitress en Windows
+gunicorn -w 4 "wsgi:app"
+```
+
+Recuerda:
+- Definir un `SECRET_KEY` robusto.
+- Desactivar `FLASK_DEBUG`.
+- Ejecutar `flask db upgrade` en el despliegue.
+- Usar PostgreSQL para cargas reales.
+
+---
+
+## Créditos
+
+Proyecto académico desarrollado para **Aduviri S.A.**
+
+**Ingeniería de Sistemas · Universidad Pública de El Alto (UPEA)** — 2026

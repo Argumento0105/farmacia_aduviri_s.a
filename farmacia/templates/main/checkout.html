@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import field_error %}
+
+{% block title %}Finalizar compra · Aduviri Farmacia{% endblock %}
+
+{% block content %}
+<div class="checkout-page">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Miga de pan">
+      <a href="{{ url_for('main.index') }}">Inicio</a>
+      {{ icon('chevron-right', 12) }}
+      <a href="{{ url_for('main.cart_view') }}">Carrito</a>
+      {{ icon('chevron-right', 12) }}
+      <span>Finalizar compra</span>
+    </nav>
+
+    <div class="checkout-steps">
+      <span class="checkout-step is-done"><span class="checkout-step__num">{{ icon('check', 11) }}</span> Carrito</span>
+      <span class="checkout-step__line"></span>
+      <span class="checkout-step is-active"><span class="checkout-step__num">2</span> Entrega y pago</span>
+      <span class="checkout-step__line"></span>
+      <span class="checkout-step"><span class="checkout-step__num">3</span> Confirmación</span>
+    </div>
+
+    <div class="checkout-layout">
+      <form class="checkout-form" method="post" action="{{ url_for('main.checkout') }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <section class="checkout-section">
+          <div class="checkout-section__head">
+            <span class="checkout-section__icon">{{ icon('user', 19) }}</span>
+            <div><h2>Datos de contacto</h2><p>Nos comunicaremos contigo para coordinar la entrega.</p></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group span-2">
+              <label class="field-label" for="full_name">Nombre de quien recibe</label>
+              {{ form.full_name(class="input" + (" has-error" if form.full_name.errors else ""), id="full_name") }}
+              {{ field_error(form.full_name) }}
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="contact_phone">Celular de contacto</label>
+              {{ form.contact_phone(class="input" + (" has-error" if form.contact_phone.errors else ""), id="contact_phone", placeholder="Ej. 71234567") }}
+              {{ field_error(form.contact_phone) }}
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="delivery_city">Ciudad / zona</label>
+              {{ form.delivery_city(class="select", id="delivery_city") }}
+              {{ field_error(form.delivery_city) }}
+            </div>
+          </div>
+        </section>
+
+        <section class="checkout-section">
+          <div class="checkout-section__head">
+            <span class="checkout-section__icon">{{ icon('map-pin', 19) }}</span>
+            <div><h2>Dirección de entrega</h2><p>Indica una dirección clara para llegar sin demoras.</p></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group span-2">
+              <label class="field-label" for="delivery_address">Dirección</label>
+              {{ form.delivery_address(class="input" + (" has-error" if form.delivery_address.errors else ""), id="delivery_address", placeholder="Zona, calle, número de casa") }}
+              {{ field_error(form.delivery_address) }}
+            </div>
+            <div class="form-group span-2">
+              <label class="field-label" for="delivery_reference">Referencia <span>Opcional</span></label>
+              {{ form.delivery_reference(class="input", id="delivery_reference") }}
+              {{ field_error(form.delivery_reference) }}
+            </div>
+            <div class="form-group span-2">
+              <label class="field-label" for="notes">Indicaciones para el pedido <span>Opcional</span></label>
+              {{ form.notes(class="textarea", id="notes") }}
+              {{ field_error(form.notes) }}
+            </div>
+          </div>
+        </section>
+
+        <section class="checkout-section">
+          <div class="checkout-section__head">
+            <span class="checkout-section__icon">{{ icon('credit-card', 19) }}</span>
+            <div><h2>Método de pago</h2><p>Elige cómo prefieres pagar al recibir tu pedido.</p></div>
+          </div>
+          <div class="payment-options">
+            <label class="pay-option">
+              <input type="radio" name="payment_method" value="efectivo" {{ 'checked' if (form.payment_method.data or 'efectivo') == 'efectivo' }}>
+              <span class="pay-option__body">
+                <span class="pay-option__icon">{{ icon('wallet', 18) }}</span>
+                <div><strong>Efectivo contra entrega</strong><span>Paga al repartidor cuando recibas tu pedido.</span></div>
+                <span class="pay-option__radio"></span>
+              </span>
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="payment_method" value="qr" {{ 'checked' if form.payment_method.data == 'qr' }}>
+              <span class="pay-option__body">
+                <span class="pay-option__icon">{{ icon('qr', 18) }}</span>
+                <div><strong>Transferencia QR</strong><span>Te enviamos el QR por WhatsApp al confirmar.</span></div>
+                <span class="pay-option__radio"></span>
+              </span>
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="payment_method" value="tarjeta" {{ 'checked' if form.payment_method.data == 'tarjeta' }}>
+              <span class="pay-option__body">
+                <span class="pay-option__icon">{{ icon('credit-card', 18) }}</span>
+                <div><strong>Tarjeta de débito/crédito</strong><span>Pago con POS al momento de la entrega.</span></div>
+                <span class="pay-option__radio"></span>
+              </span>
+            </label>
+          </div>
+          {{ field_error(form.payment_method) }}
+        </section>
+
+        {% if cart.has_prescription %}
+          <section class="checkout-section" style="border-color: #bae6fd; background: #f8fcff;">
+            <div class="checkout-section__head" style="margin-bottom: 11px;">
+              <span class="checkout-section__icon" style="background: #e0f2fe; color: #075985;">{{ icon('file-text', 19) }}</span>
+              <div><h2>Productos con receta médica</h2><p>Tu pedido incluye medicamentos que requieren receta.</p></div>
+            </div>
+            <label class="checkbox">
+              {{ form.prescription_confirmed() }}
+              <span>Confirmo que presentaré la receta médica vigente al momento de la entrega. Entiendo que el farmacéutico verificará la indicación antes de dispensar el medicamento.</span>
+            </label>
+            {{ field_error(form.prescription_confirmed) }}
+          </section>
+        {% endif %}
+
+        <button class="btn btn--primary btn--lg btn--block" type="submit">
+          {{ icon('check-circle', 18) }} Confirmar pedido · {{ cart.total|money }}
+        </button>
+        <p style="text-align:center; color: var(--muted); font-size: 10px;">Al confirmar aceptas nuestros términos y la política de privacidad.</p>
+      </form>
+
+      <aside class="checkout-summary">
+        <h2>Tu pedido</h2>
+        <div class="checkout-summary__items">
+          {% for item in cart['items'] %}
+            <div class="checkout-summary__item">
+              <span class="order-preview__icon">{{ icon(item.product.category.icon, 17) }}</span>
+              <div><strong>{{ item.product.name }}</strong><span>{{ item.quantity }} × {{ item.product.price|money }}</span></div>
+              <b>{{ item.subtotal|money }}</b>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="summary-rows" style="margin-top: 14px;">
+          <div class="summary-row"><span>Subtotal</span><strong>{{ cart.subtotal|money }}</strong></div>
+          <div class="summary-row"><span>Envío</span><strong>{{ 'Gratis' if cart.delivery_fee == 0 else cart.delivery_fee|money }}</strong></div>
+        </div>
+        <div class="summary-total">
+          <span>Total a pagar</span>
+          <strong>{{ cart.total|money }}</strong>
+        </div>
+        <p class="summary-note">{{ icon('shield-check', 13) }} Tus datos están protegidos. La entrega se coordina por teléfono después de confirmar el pedido.</p>
+        <a class="cart-continue" href="{{ url_for('main.cart_view') }}">{{ icon('arrow-left', 14) }} Volver al carrito</a>
+      </aside>
+    </div>
+  </div>
+</div>
+{% endblock %}

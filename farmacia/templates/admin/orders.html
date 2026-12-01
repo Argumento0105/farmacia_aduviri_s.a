@@ -1,0 +1,110 @@
+{% extends "admin/base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import status_badge %}
+
+{% block title %}Pedidos{% endblock %}
+{% block page_title %}Pedidos{% endblock %}
+{% block page_subtitle %}Gestiona y da seguimiento a las compras de tus clientes{% endblock %}
+
+{% block content %}
+<div class="status-tabs">
+  <a class="status-tab {{ 'is-active' if not status }}" href="{{ url_for('admin.orders', q=q or None) }}">
+    Todos <b>{{ counts.values()|sum }}</b>
+  </a>
+  {% for key, meta in order_statuses.items() %}
+    <a class="status-tab {{ 'is-active' if status == key }}" href="{{ url_for('admin.orders', q=q or None, estado=key) }}">
+      {{ meta.label }} <b>{{ counts[key] }}</b>
+    </a>
+  {% endfor %}
+</div>
+
+<section class="panel">
+  <div class="panel__head panel__head--toolbar">
+    <form class="toolbar" method="get" action="{{ url_for('admin.orders') }}">
+      {% if status %}<input type="hidden" name="estado" value="{{ status }}">{% endif %}
+      <div class="search-field">
+        {{ icon('search', 16) }}
+        <input type="search" name="q" value="{{ q }}" placeholder="Buscar por código, cliente o correo" aria-label="Buscar pedidos">
+      </div>
+      <button class="btn btn--outline btn--sm" type="submit">{{ icon('search', 14) }} Buscar</button>
+      {% if q or status %}
+        <a class="btn btn--ghost btn--sm" href="{{ url_for('admin.orders') }}">Limpiar</a>
+      {% endif %}
+    </form>
+    <span class="toolbar__count">{{ pagination.total }} pedido{{ '' if pagination.total == 1 else 's' }}</span>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Pedido</th>
+          <th>Cliente</th>
+          <th>Fecha</th>
+          <th>Productos</th>
+          <th>Total</th>
+          <th>Estado</th>
+          <th class="table-actions-head"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td>
+              <a class="table-link" href="{{ url_for('admin.order_detail', order_id=order.id) }}">{{ order.code }}</a>
+              <span class="table-sub">{{ order.payment_label }}</span>
+            </td>
+            <td>
+              <div class="table-user">
+                <span class="avatar avatar--xs">{{ order.user.initials }}</span>
+                <div class="table-user__info">
+                  <strong>{{ order.user.full_name }}</strong>
+                  <span>{{ order.user.email }}</span>
+                </div>
+              </div>
+            </td>
+            <td class="table-muted">{{ order.created_at|date_label }}</td>
+            <td class="table-muted">{{ order.item_count }}</td>
+            <td class="table-strong">{{ order.total|money }}</td>
+            <td>{{ status_badge(order) }}</td>
+            <td>
+              <a class="btn-icon" href="{{ url_for('admin.order_detail', order_id=order.id) }}" title="Ver pedido">{{ icon('eye', 15) }}</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="table-empty">No hay pedidos con los filtros seleccionados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagination.pages > 1 %}
+    <div class="admin-pagination">
+      <span class="admin-pagination__info">Página {{ pagination.page }} de {{ pagination.pages }} · {{ pagination.total }} pedidos</span>
+      <div class="admin-pagination__links">
+        {% if pagination.has_prev %}
+          <a href="{{ url_for('admin.orders', page=pagination.prev_num, q=q or None, estado=status or None) }}">{{ icon('chevron-left', 15) }}</a>
+        {% else %}
+          <span class="is-disabled">{{ icon('chevron-left', 15) }}</span>
+        {% endif %}
+        {% for page in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+          {% if page %}
+            {% if page == pagination.page %}
+              <span class="is-active">{{ page }}</span>
+            {% else %}
+              <a href="{{ url_for('admin.orders', page=page, q=q or None, estado=status or None) }}">{{ page }}</a>
+            {% endif %}
+          {% else %}
+            <span class="is-disabled">…</span>
+          {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+          <a href="{{ url_for('admin.orders', page=pagination.next_num, q=q or None, estado=status or None) }}">{{ icon('chevron-right', 15) }}</a>
+        {% else %}
+          <span class="is-disabled">{{ icon('chevron-right', 15) }}</span>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

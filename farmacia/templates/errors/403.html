@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Acceso restringido · Aduviri Farmacia{% endblock %}
+
+{% block content %}
+<section class="error-page">
+  <div class="error-card">
+    <span class="error-card__code">403</span>
+    <h1>Acceso restringido</h1>
+    <p>No tienes permisos para ver esta sección. Si crees que es un error, inicia sesión con una cuenta autorizada o contáctanos.</p>
+    <div class="hero-actions" style="justify-content: center; margin-top: 20px;">
+      <a class="btn btn--primary" href="{{ url_for('main.index') }}">{{ icon('home', 16) }} Volver al inicio</a>
+      {% if not current_user.is_authenticated %}
+        <a class="btn btn--outline" href="{{ url_for('auth.login') }}">{{ icon('user', 16) }} Iniciar sesión</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

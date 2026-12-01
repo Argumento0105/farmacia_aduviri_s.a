@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block content %}
+<section class="account-page">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Miga de pan">
+      <a href="{{ url_for('main.index') }}">Inicio</a>
+      {{ icon('chevron-right', 12) }}
+      <span>Mi cuenta</span>
+    </nav>
+
+    <div class="account-layout" style="margin-top: 22px;">
+      <aside class="account-side">
+        <div class="account-side__head">
+          <span class="avatar avatar--lg">{{ current_user.initials }}</span>
+          <strong>{{ current_user.full_name }}</strong>
+          <span>{{ current_user.email }}</span>
+        </div>
+        <nav class="account-nav" aria-label="Menú de cuenta">
+          <a class="{{ 'is-active' if request.endpoint == 'account.index' }}" href="{{ url_for('account.index') }}">{{ icon('user', 17) }} Mi perfil</a>
+          <a class="{{ 'is-active' if request.endpoint in ['account.orders', 'account.order_detail'] }}" href="{{ url_for('account.orders') }}">{{ icon('package', 17) }} Mis pedidos</a>
+          <a href="{{ url_for('main.cart_view') }}">{{ icon('bag', 17) }} Mi carrito</a>
+          <a href="{{ url_for('main.catalog') }}">{{ icon('grid', 17) }} Seguir comprando</a>
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('admin.dashboard') }}">{{ icon('chart', 17) }} Panel administrativo</a>
+          {% endif %}
+          <form action="{{ url_for('auth.logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">{{ icon('logout', 17) }} Cerrar sesión</button>
+          </form>
+        </nav>
+      </aside>
+
+      <div class="account-main">
+        {% block account_content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

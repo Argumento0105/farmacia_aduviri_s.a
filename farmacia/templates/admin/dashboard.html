@@ -1,0 +1,243 @@
+{% extends "admin/base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import status_badge %}
+
+{% block title %}Panel de control{% endblock %}
+{% block page_title %}Panel de control{% endblock %}
+{% block page_subtitle %}Resumen operativo de {{ brand_legal }}{% endblock %}
+
+{% block content %}
+<section class="stat-grid">
+  <article class="stat-card">
+    <div class="stat-card__head">
+      <span class="stat-card__icon stat-card__icon--green">{{ icon('trending-up', 20) }}</span>
+      <span class="stat-tag stat-tag--up">{{ icon('arrow-up-right', 12) }} Mes actual</span>
+    </div>
+    <strong class="stat-card__value">{{ metrics.revenue_month|money }}</strong>
+    <span class="stat-card__label">Ingresos del mes</span>
+    <p class="stat-card__foot">{{ metrics.orders_month }} pedido{{ '' if metrics.orders_month == 1 else 's' }} registrado{{ '' if metrics.orders_month == 1 else 's' }}</p>
+  </article>
+
+  <article class="stat-card">
+    <div class="stat-card__head">
+      <span class="stat-card__icon stat-card__icon--blue">{{ icon('clipboard', 20) }}</span>
+      {% if metrics.pending_orders %}
+        <span class="stat-tag stat-tag--warn">{{ metrics.pending_orders }} pendiente{{ '' if metrics.pending_orders == 1 else 's' }}</span>
+      {% else %}
+        <span class="stat-tag stat-tag--ok">Al día</span>
+      {% endif %}
+    </div>
+    <strong class="stat-card__value">{{ metrics.orders_month }}</strong>
+    <span class="stat-card__label">Pedidos del mes</span>
+    <p class="stat-card__foot">{{ metrics.pending_orders }} por confirmar en este momento</p>
+  </article>
+
+  <article class="stat-card">
+    <div class="stat-card__head">
+      <span class="stat-card__icon stat-card__icon--amber">{{ icon('boxes', 20) }}</span>
+      {% if metrics.low_stock %}
+        <span class="stat-tag stat-tag--warn">{{ metrics.low_stock }} en alerta</span>
+      {% else %}
+        <span class="stat-tag stat-tag--ok">Stock sano</span>
+      {% endif %}
+    </div>
+    <strong class="stat-card__value">{{ metrics.products_count }}</strong>
+    <span class="stat-card__label">Productos activos</span>
+    <p class="stat-card__foot">{{ metrics.stock_total }} unidades en inventario</p>
+  </article>
+
+  <article class="stat-card">
+    <div class="stat-card__head">
+      <span class="stat-card__icon stat-card__icon--violet">{{ icon('users', 20) }}</span>
+      <span class="stat-tag stat-tag--neutral">Comunidad</span>
+    </div>
+    <strong class="stat-card__value">{{ metrics.customers_count }}</strong>
+    <span class="stat-card__label">Clientes registrados</span>
+    <p class="stat-card__foot">{{ metrics.expiring }} producto{{ '' if metrics.expiring == 1 else 's' }} por vencer en 30 días</p>
+  </article>
+</section>
+
+<section class="dash-grid">
+  <article class="panel panel--chart">
+    <div class="panel__head">
+      <div>
+        <h2 class="panel__title">Movimiento de inventario</h2>
+        <p class="panel__sub">Entradas y salidas de los últimos 12 meses</p>
+      </div>
+      <div class="chart-legend">
+        <span><i class="legend-dot legend-dot--in"></i> Entradas</span>
+        <span><i class="legend-dot legend-dot--out"></i> Salidas</span>
+      </div>
+    </div>
+    <div class="panel__body">
+      <div class="chart">
+        {% for item in chart %}
+          <div class="chart-col" title="{{ item.label }} {{ item.year }} · Entradas: {{ item.in }} · Salidas: {{ item.out }}">
+            <div class="chart-col__bars">
+              <span class="chart-bar chart-bar--in" style="height: {{ item.in_pct }}%;"></span>
+              <span class="chart-bar chart-bar--out" style="height: {{ item.out_pct }}%;"></span>
+            </div>
+            <span class="chart-col__label">{{ item.label }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel__head">
+      <div>
+        <h2 class="panel__title">Alertas de inventario</h2>
+        <p class="panel__sub">Requieren tu atención</p>
+      </div>
+      <a class="panel__link" href="{{ url_for('admin.inventory', estado='bajo') }}">Ver todo</a>
+    </div>
+    <div class="panel__body">
+      {% if alerts.has_alerts %}
+        <div class="alert-list">
+          {% for product in alerts.low_stock_products %}
+            <a class="alert-item" href="{{ url_for('admin.product_edit', product_id=product.id) }}">
+              <span class="alert-item__icon alert-item__icon--warn">{{ icon('alert-triangle', 16) }}</span>
+              <div class="alert-item__body">
+                <strong>{{ product.name }}</strong>
+                <span>Stock bajo · quedan {{ product.stock }} unidades</span>
+              </div>
+              {{ icon('chevron-right', 15) }}
+            </a>
+          {% endfor %}
+          {% for product in alerts.expiring_products %}
+            <a class="alert-item" href="{{ url_for('admin.product_edit', product_id=product.id) }}">
+              <span class="alert-item__icon alert-item__icon--amber">{{ icon('calendar', 16) }}</span>
+              <div class="alert-item__body">
+                <strong>{{ product.name }}</strong>
+                <span>Vence el {{ product.expiry_label }}</span>
+              </div>
+              {{ icon('chevron-right', 15) }}
+            </a>
+          {% endfor %}
+          {% if alerts.pending_rx %}
+            <a class="alert-item" href="{{ url_for('admin.orders', estado='pendiente') }}">
+              <span class="alert-item__icon alert-item__icon--info">{{ icon('file-text', 16) }}</span>
+              <div class="alert-item__body">
+                <strong>Recetas por verificar</strong>
+                <span>{{ alerts.pending_rx }} pedido{{ '' if alerts.pending_rx == 1 else 's' }} con medicamentos bajo receta</span>
+              </div>
+              {{ icon('chevron-right', 15) }}
+            </a>
+          {% endif %}
+          {% if alerts.expired %}
+            <a class="alert-item" href="{{ url_for('admin.inventory', estado='vencer') }}">
+              <span class="alert-item__icon alert-item__icon--danger">{{ icon('x-circle', 16) }}</span>
+              <div class="alert-item__body">
+                <strong>Productos vencidos</strong>
+                <span>{{ alerts.expired }} lote{{ '' if alerts.expired == 1 else 's' }} fuera de fecha</span>
+              </div>
+              {{ icon('chevron-right', 15) }}
+            </a>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="panel-empty">
+          <span class="panel-empty__icon">{{ icon('shield-check', 26) }}</span>
+          <strong>Todo en orden</strong>
+          <p>No hay alertas de stock ni vencimientos próximos por ahora.</p>
+        </div>
+      {% endif %}
+    </div>
+  </article>
+</section>
+
+<section class="dash-grid">
+  <article class="panel">
+    <div class="panel__head">
+      <div>
+        <h2 class="panel__title">Pedidos recientes</h2>
+        <p class="panel__sub">Últimas compras registradas en la tienda</p>
+      </div>
+      <a class="panel__link" href="{{ url_for('admin.orders') }}">Ver todos {{ icon('arrow-right', 13) }}</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Pedido</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Total</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td><a class="table-link" href="{{ url_for('admin.order_detail', order_id=order.id) }}">{{ order.code }}</a></td>
+              <td>
+                <div class="table-user">
+                  <span class="avatar avatar--xs">{{ order.user.initials }}</span>
+                  <span>{{ order.user.full_name }}</span>
+                </div>
+              </td>
+              <td class="table-muted">{{ order.created_at|date_label }}</td>
+              <td class="table-strong">{{ order.total|money }}</td>
+              <td>{{ status_badge(order) }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="table-empty">Aún no hay pedidos registrados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel__head">
+      <div>
+        <h2 class="panel__title">Últimos movimientos</h2>
+        <p class="panel__sub">Entradas y salidas de stock</p>
+      </div>
+      <a class="panel__link" href="{{ url_for('admin.inventory') }}">Inventario</a>
+    </div>
+    <div class="panel__body">
+      <div class="movement-list">
+        {% for movement in movements %}
+          <div class="movement-row">
+            <span class="movement-row__icon {{ 'is-in' if movement.quantity_change >= 0 else 'is-out' }}">
+              {{ icon('plus' if movement.quantity_change >= 0 else 'minus', 14) }}
+            </span>
+            <div class="movement-row__body">
+              <strong>{{ movement.product.name if movement.product else 'Producto' }}</strong>
+              <span>{{ movement.reason }} · {{ movement.created_at|date_label }}</span>
+            </div>
+            <span class="movement-row__qty {{ 'is-in' if movement.quantity_change >= 0 else 'is-out' }}">{{ '%+d'|format(movement.quantity_change) }}</span>
+          </div>
+        {% else %}
+          <p class="table-empty">Sin movimientos registrados.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="quick-actions">
+  <a class="quick-action" href="{{ url_for('admin.product_new') }}">
+    <span class="quick-action__icon">{{ icon('plus', 19) }}</span>
+    <div><strong>Nuevo producto</strong><span>Agrega un artículo al catálogo</span></div>
+    {{ icon('arrow-right', 16) }}
+  </a>
+  <a class="quick-action" href="{{ url_for('admin.inventory', estado='bajo') }}">
+    <span class="quick-action__icon">{{ icon('boxes', 19) }}</span>
+    <div><strong>Revisar stock</strong><span>Productos con existencias bajas</span></div>
+    {{ icon('arrow-right', 16) }}
+  </a>
+  <a class="quick-action" href="{{ url_for('admin.orders', estado='pendiente') }}">
+    <span class="quick-action__icon">{{ icon('clipboard', 19) }}</span>
+    <div><strong>Pedidos pendientes</strong><span>Confirma y prepara los pedidos</span></div>
+    {{ icon('arrow-right', 16) }}
+  </a>
+  <a class="quick-action" href="{{ url_for('admin.users') }}">
+    <span class="quick-action__icon">{{ icon('users', 19) }}</span>
+    <div><strong>Clientes</strong><span>Administra las cuentas registradas</span></div>
+    {{ icon('arrow-right', 16) }}
+  </a>
+</section>
+{% endblock %}

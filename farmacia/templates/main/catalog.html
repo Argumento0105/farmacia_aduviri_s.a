@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import product_card %}
+
+{% block title %}Catálogo · Aduviri Farmacia{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Miga de pan">
+      <a href="{{ url_for('main.index') }}">Inicio</a>
+      {{ icon('chevron-right', 12) }}
+      <span>Catálogo</span>
+      {% if selected_category %}
+        {{ icon('chevron-right', 12) }}
+        <span>{{ selected_category.name }}</span>
+      {% endif %}
+    </nav>
+    <h1>{% if selected_category %}{{ selected_category.name }}{% elif on_sale %}Ofertas de la semana{% else %}Catálogo de productos{% endif %}</h1>
+    <p>{% if selected_category %}{{ selected_category.description }}{% else %}Encuentra medicamentos, vitaminas, cuidado personal y equipos médicos con stock verificado y entrega a domicilio.{% endif %}</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="catalog-layout">
+    <aside class="catalog-sidebar">
+      <div class="filter-card">
+        <h3>{{ icon('filter', 16) }} Categorías</h3>
+        <div class="filter-list">
+          <a class="{{ 'is-active' if not category_slug }}" href="{{ url_for('main.catalog', q=q or None, orden=sort, ofertas='1' if on_sale else None, receta='1' if rx_only else None) }}">
+            Todas las categorías
+          </a>
+          {% for item in categories %}
+            <a class="{{ 'is-active' if category_slug == item.category.slug }}" href="{{ url_for('main.catalog', categoria=item.category.slug, q=q or None, orden=sort, ofertas='1' if on_sale else None, receta='1' if rx_only else None) }}">
+              {{ item.category.name }} <span>{{ item.count }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="filter-card">
+        <h3>{{ icon('tag', 16) }} Filtros rápidos</h3>
+        <a class="filter-toggle" href="{{ url_for('main.catalog', categoria=category_slug or None, q=q or None, orden=sort, receta='1' if rx_only else None, ofertas=None if on_sale else 1) }}">
+          <input type="checkbox" {% if on_sale %}checked{% endif %} onclick="return false;" tabindex="-1">
+          Solo ofertas
+        </a>
+        <a class="filter-toggle" href="{{ url_for('main.catalog', categoria=category_slug or None, q=q or None, orden=sort, ofertas='1' if on_sale else None, receta=None if rx_only else 1) }}">
+          <input type="checkbox" {% if rx_only %}checked{% endif %} onclick="return false;" tabindex="-1">
+          Requiere receta
+        </a>
+      </div>
+
+      <div class="filter-help">
+        {{ icon('stethoscope', 21) }}
+        <strong>¿Necesitas orientación?</strong>
+        <p>Nuestro equipo farmacéutico puede ayudarte a elegir el producto adecuado.</p>
+        <a href="https://wa.me/59171234567" target="_blank" rel="noopener">Hablar por WhatsApp {{ icon('arrow-up-right', 12) }}</a>
+      </div>
+    </aside>
+
+    <section>
+      <div class="catalog-toolbar">
+        <p class="catalog-count"><strong>{{ total }}</strong> producto{{ '' if total == 1 else 's' }} encontrado{{ '' if total == 1 else 's' }}</p>
+        <div class="catalog-toolbar__actions">
+          <form method="get" action="{{ url_for('main.catalog') }}">
+            <input type="hidden" name="q" value="{{ q }}">
+            {% if category_slug %}<input type="hidden" name="categoria" value="{{ category_slug }}">{% endif %}
+            {% if on_sale %}<input type="hidden" name="ofertas" value="1">{% endif %}
+            {% if rx_only %}<input type="hidden" name="receta" value="1">{% endif %}
+            <select class="sort-select" name="orden" onchange="this.form.submit()" aria-label="Ordenar productos">
+              <option value="relevancia" {{ 'selected' if sort == 'relevancia' }}>Más relevantes</option>
+              <option value="precio_asc" {{ 'selected' if sort == 'precio_asc' }}>Menor precio</option>
+              <option value="precio_desc" {{ 'selected' if sort == 'precio_desc' }}>Mayor precio</option>
+              <option value="nombre" {{ 'selected' if sort == 'nombre' }}>Nombre A-Z</option>
+              <option value="nuevos" {{ 'selected' if sort == 'nuevos' }}>Novedades</option>
+            </select>
+          </form>
+        </div>
+      </div>
+
+      {% if active_filters %}
+        <div class="active-filters">
+          {% for filter in active_filters %}
+            <span class="filter-chip">{{ filter.label }} <a href="{{ filter.remove }}" aria-label="Quitar filtro">{{ icon('x', 12) }}</a></span>
+          {% endfor %}
+          <a class="filter-chip" href="{{ url_for('main.catalog') }}">Limpiar todo {{ icon('x', 12) }}</a>
+        </div>
+      {% endif %}
+
+      {% if products %}
+        <div class="product-grid product-grid--3">
+          {% for product in products %}
+            {{ product_card(product) }}
+          {% endfor %}
+        </div>
+
+        {% if pagination.pages > 1 %}
+          <nav class="pagination" aria-label="Paginación del catálogo">
+            {% if pagination.has_prev %}
+              <a href="{{ url_for('main.catalog', page=pagination.prev_num, q=q or None, categoria=category_slug or None, orden=sort, ofertas='1' if on_sale else None, receta='1' if rx_only else None) }}" aria-label="Página anterior">{{ icon('chevron-left', 15) }}</a>
+            {% else %}
+              <span class="is-disabled">{{ icon('chevron-left', 15) }}</span>
+            {% endif %}
+            {% for page in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+              {% if page %}
+                {% if page == pagination.page %}
+                  <span class="is-active">{{ page }}</span>
+                {% else %}
+                  <a href="{{ url_for('main.catalog', page=page, q=q or None, categoria=category_slug or None, orden=sort, ofertas='1' if on_sale else None, receta='1' if rx_only else None) }}">{{ page }}</a>
+                {% endif %}
+              {% else %}
+                <span class="is-disabled">…</span>
+              {% endif %}
+            {% endfor %}
+            {% if pagination.has_next %}
+              <a href="{{ url_for('main.catalog', page=pagination.next_num, q=q or None, categoria=category_slug or None, orden=sort, ofertas='1' if on_sale else None, receta='1' if rx_only else None) }}" aria-label="Página siguiente">{{ icon('chevron-right', 15) }}</a>
+            {% else %}
+              <span class="is-disabled">{{ icon('chevron-right', 15) }}</span>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="empty-state">
+          <span class="empty-state__icon">{{ icon('search', 28) }}</span>
+          <h3>No encontramos productos</h3>
+          <p>Prueba con otro término de búsqueda o elimina algunos filtros para ver más resultados.</p>
+          <a class="btn btn--primary" href="{{ url_for('main.catalog') }}">Ver todo el catálogo</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+{% from "_icons.html" import icon %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#073f36">
+  <title>{% block title %}Panel administrativo{% endblock %} · Aduviri Farmacia</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="admin-body">
+{% set ep = request.endpoint or '' %}
+<div class="admin-shell" data-admin-shell>
+  <aside class="admin-sidebar" data-admin-sidebar aria-label="Navegación administrativa">
+    <div class="admin-sidebar__brand">
+      <a class="brand brand--admin" href="{{ url_for('admin.dashboard') }}">
+        <span class="brand-mark">{{ icon('cross', 20, 'brand-mark__icon', 2.4) }}</span>
+        <span class="brand-text"><strong>Aduviri</strong><small>Administración</small></span>
+      </a>
+      <button class="admin-sidebar__close" type="button" aria-label="Cerrar menú" data-admin-close>{{ icon('x', 18) }}</button>
+    </div>
+
+    <nav class="admin-nav">
+      <div class="admin-nav-group">
+        <span class="admin-nav-group__label">General</span>
+        <a class="admin-nav-link {{ 'is-active' if ep == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">
+          {{ icon('grid', 18) }} <span>Panel de control</span>
+        </a>
+        <a class="admin-nav-link {{ 'is-active' if ep in ['admin.orders', 'admin.order_detail', 'admin.order_status'] }}" href="{{ url_for('admin.orders') }}">
+          {{ icon('clipboard', 18) }} <span>Pedidos</span>
+        </a>
+      </div>
+
+      <div class="admin-nav-group">
+        <span class="admin-nav-group__label">Catálogo</span>
+        <a class="admin-nav-link {{ 'is-active' if ep in ['admin.categories', 'admin.category_new', 'admin.category_edit', 'admin.category_toggle'] }}" href="{{ url_for('admin.categories') }}">
+          {{ icon('tag', 18) }} <span>Categorías</span>
+        </a>
+        <a class="admin-nav-link {{ 'is-active' if ep in ['admin.products', 'admin.product_new', 'admin.product_edit', 'admin.product_toggle'] }}" href="{{ url_for('admin.products') }}">
+          {{ icon('pill', 18) }} <span>Productos</span>
+        </a>
+        <a class="admin-nav-link {{ 'is-active' if ep in ['admin.inventory', 'admin.inventory_adjust'] }}" href="{{ url_for('admin.inventory') }}">
+          {{ icon('boxes', 18) }} <span>Inventario</span>
+        </a>
+      </div>
+
+      <div class="admin-nav-group">
+        <span class="admin-nav-group__label">Comunidad</span>
+        <a class="admin-nav-link {{ 'is-active' if ep in ['admin.users', 'admin.user_toggle'] }}" href="{{ url_for('admin.users') }}">
+          {{ icon('users', 18) }} <span>Clientes</span>
+        </a>
+        <a class="admin-nav-link" href="{{ url_for('main.index') }}" target="_blank" rel="noopener">
+          {{ icon('external-link', 18) }} <span>Ver tienda</span>
+        </a>
+        <a class="admin-nav-link" href="/api/docs/" target="_blank" rel="noopener">
+          {{ icon('file-text', 18) }} <span>API Docs</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="admin-sidebar__foot">
+      <div class="admin-user">
+        <span class="avatar avatar--admin">{{ current_user.initials }}</span>
+        <div class="admin-user__info">
+          <strong>{{ current_user.full_name }}</strong>
+          <span>{{ current_user.role_label }}</span>
+        </div>
+      </div>
+      <form action="{{ url_for('auth.logout') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="admin-logout" type="submit">{{ icon('logout', 16) }} Cerrar sesión</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="admin-overlay" data-admin-overlay hidden></div>
+
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <button class="admin-burger" type="button" aria-label="Abrir menú" data-admin-toggle>{{ icon('menu', 22) }}</button>
+      <div class="admin-topbar__title">
+        <h1>{% block page_title %}Panel de control{% endblock %}</h1>
+        <p>{% block page_subtitle %}{{ brand_legal }} · El Alto, Bolivia{% endblock %}</p>
+      </div>
+      <div class="admin-topbar__right">
+        <span class="admin-date">{{ icon('calendar', 15) }} {% block page_date %}{{ today_label if today_label else '' }}{% endblock %}</span>
+        <a class="admin-icon-btn" href="{{ url_for('main.index') }}" target="_blank" rel="noopener" title="Ver tienda">{{ icon('home', 18) }}</a>
+        <a class="admin-icon-btn" href="{{ url_for('admin.orders', estado='pendiente') }}" title="Pedidos pendientes">{{ icon('bell', 18) }}<span class="admin-dot"></span></a>
+        <span class="admin-topbar__avatar avatar avatar--admin">{{ current_user.initials }}</span>
+      </div>
+    </header>
+
+    <main class="admin-content">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="admin-footer">
+      <span>© {{ current_year }} {{ brand_legal }} · Panel administrativo</span>
+      <span>{{ career }} · {{ university }}</span>
+    </footer>
+  </div>
+</div>
+
+<div class="toast-stack" data-toast-stack aria-live="polite">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="toast toast--{{ category }}" data-toast>
+        <span class="toast__icon">
+          {% if category == 'success' %}{{ icon('check-circle', 19) }}
+          {% elif category == 'danger' %}{{ icon('alert-circle', 19) }}
+          {% elif category == 'warning' %}{{ icon('alert-triangle', 19) }}
+          {% else %}{{ icon('info', 19) }}{% endif %}
+        </span>
+        <p>{{ message }}</p>
+        <button type="button" class="toast__close" aria-label="Cerrar aviso" data-toast-close>{{ icon('x', 16) }}</button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

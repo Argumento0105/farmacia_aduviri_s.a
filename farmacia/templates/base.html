@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+{% from "_icons.html" import icon %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b5a4d">
+  <title>{% block title %}{{ brand }} Farmacia · {{ brand_tagline }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}Medicamentos, vitaminas y cuidado personal con entrega a domicilio en El Alto. Farmacia Aduviri S.A.{% endblock %}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <div class="announcement">
+    <div class="container announcement__inner">
+      <span>{{ icon('truck', 15) }} Envío gratis en El Alto desde Bs. 150</span>
+      <span class="announcement__divider"></span>
+      <span>{{ icon('clock', 15) }} Atención farmacéutica todos los días · 08:00 a 22:00</span>
+      <a class="announcement__phone" href="tel:{{ brand_phone|replace(' ', '') }}">{{ icon('phone', 14) }} {{ brand_phone }}</a>
+    </div>
+  </div>
+
+  <header class="site-header" data-header>
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('main.index') }}" aria-label="Aduviri Farmacia, ir al inicio">
+        <span class="brand-mark">{{ icon('cross', 20, 'brand-mark__icon', 2.4) }}</span>
+        <span class="brand-text">
+          <strong>Aduviri</strong>
+          <small>Farmacia</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a class="nav-link {{ 'is-active' if request.endpoint == 'main.index' }}" href="{{ url_for('main.index') }}">Inicio</a>
+        <a class="nav-link {{ 'is-active' if request.endpoint == 'main.catalog' and not request.args.get('ofertas') }}" href="{{ url_for('main.catalog') }}">Catálogo</a>
+        <a class="nav-link {{ 'is-active' if request.args.get('ofertas') == '1' }}" href="{{ url_for('main.catalog', ofertas=1) }}">Ofertas</a>
+        <a class="nav-link {{ 'is-active' if request.endpoint == 'main.about' }}" href="{{ url_for('main.about') }}">Nosotros</a>
+      </nav>
+
+      <form class="header-search" action="{{ url_for('main.catalog') }}" method="get" role="search" autocomplete="off" data-search-form>
+        <span class="header-search__icon">{{ icon('search', 18) }}</span>
+        <input type="search" name="q" value="{{ request.args.get('q', '') if request.endpoint == 'main.catalog' else '' }}" placeholder="Buscar medicamentos, vitaminas..." aria-label="Buscar productos">
+        <button type="submit" class="header-search__submit">Buscar</button>
+        <div class="search-suggest" data-search-suggest hidden></div>
+      </form>
+
+      <div class="header-actions">
+        {% if current_user.is_authenticated %}
+          <details class="account-pop">
+            <summary class="account-trigger">
+              <span class="avatar avatar--sm">{{ current_user.initials }}</span>
+              <span class="account-trigger__text">
+                <small>Hola,</small>
+                <strong>{{ current_user.first_name }}</strong>
+              </span>
+              {{ icon('chevron-down', 15) }}
+            </summary>
+            <div class="account-pop__menu">
+              <div class="account-pop__head">
+                <span class="avatar">{{ current_user.initials }}</span>
+                <div>
+                  <strong>{{ current_user.full_name }}</strong>
+                  <span>{{ current_user.email }}</span>
+                </div>
+              </div>
+              <a href="{{ url_for('account.index') }}">{{ icon('user', 17) }} Mi cuenta</a>
+              <a href="{{ url_for('account.orders') }}">{{ icon('package', 17) }} Mis pedidos</a>
+              {% if current_user.is_admin %}
+                <a href="{{ url_for('admin.dashboard') }}">{{ icon('grid', 17) }} Panel administrativo</a>
+              {% endif %}
+              <form action="{{ url_for('auth.logout') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">{{ icon('logout', 17) }} Cerrar sesión</button>
+              </form>
+            </div>
+          </details>
+        {% else %}
+          <a class="header-account" href="{{ url_for('auth.login') }}">
+            {{ icon('user', 20) }}
+            <span>Ingresar</span>
+          </a>
+        {% endif %}
+
+        <a class="cart-button" href="{{ url_for('main.cart_view') }}" aria-label="Ver carrito ({{ cart_count }} productos)">
+          {{ icon('bag', 21) }}
+          <span class="cart-button__label">Carrito</span>
+          <span class="cart-badge" data-cart-count>{{ cart_count }}</span>
+        </a>
+
+        <button class="mobile-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" data-mobile-toggle>
+          {{ icon('menu', 23) }}
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" data-mobile-menu hidden>
+      <div class="container">
+        <form class="mobile-search" action="{{ url_for('main.catalog') }}" method="get">
+          {{ icon('search', 18) }}
+          <input type="search" name="q" placeholder="Buscar productos..." aria-label="Buscar productos">
+        </form>
+        <nav class="mobile-nav" aria-label="Navegación móvil">
+          <a href="{{ url_for('main.index') }}">Inicio {{ icon('chevron-right', 16) }}</a>
+          <a href="{{ url_for('main.catalog') }}">Catálogo {{ icon('chevron-right', 16) }}</a>
+          <a href="{{ url_for('main.catalog', ofertas=1) }}">Ofertas {{ icon('chevron-right', 16) }}</a>
+          <a href="{{ url_for('main.about') }}">Nosotros {{ icon('chevron-right', 16) }}</a>
+        </nav>
+        <div class="mobile-account">
+          {% if current_user.is_authenticated %}
+            <a class="btn btn--outline btn--block" href="{{ url_for('account.index') }}">{{ icon('user', 17) }} Mi cuenta</a>
+            {% if current_user.is_admin %}
+              <a class="btn btn--soft btn--block" href="{{ url_for('admin.dashboard') }}">{{ icon('grid', 17) }} Panel admin</a>
+            {% endif %}
+          {% else %}
+            <a class="btn btn--primary btn--block" href="{{ url_for('auth.login') }}">Ingresar a mi cuenta</a>
+            <a class="btn btn--ghost btn--block" href="{{ url_for('auth.register') }}">Crear una cuenta</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand brand--footer" href="{{ url_for('main.index') }}">
+            <span class="brand-mark">{{ icon('cross', 20, 'brand-mark__icon', 2.4) }}</span>
+            <span class="brand-text"><strong>Aduviri</strong><small>Farmacia</small></span>
+          </a>
+          <p>Cuidamos tu salud con productos originales, atención farmacéutica cercana y entrega a domicilio en El Alto.</p>
+          <div class="footer-contact">
+            <a href="tel:{{ brand_phone|replace(' ', '') }}">{{ icon('phone', 16) }} {{ brand_phone }}</a>
+            <a href="mailto:{{ brand_email }}">{{ icon('mail', 16) }} {{ brand_email }}</a>
+            <span>{{ icon('map-pin', 16) }} {{ brand_address }}</span>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Tienda</h4>
+          <a href="{{ url_for('main.catalog') }}">Todo el catálogo</a>
+          {% for item in nav_categories[:4] %}
+            <a href="{{ url_for('main.catalog', categoria=item.slug) }}">{{ item.name }}</a>
+          {% endfor %}
+        </div>
+        <div class="footer-col">
+          <h4>Ayuda</h4>
+          <a href="{{ url_for('main.about') }}">Sobre Aduviri</a>
+          <a href="{{ url_for('main.catalog', ofertas=1) }}">Ofertas de la semana</a>
+          <a href="{{ url_for('main.cart_view') }}">Mi carrito</a>
+          <a href="{{ url_for('auth.login') }}">Iniciar sesión</a>
+          <a href="{{ url_for('main.about') }}#contacto">Contacto y horarios</a>
+        </div>
+        <div class="footer-col footer-col--help">
+          <h4>Atención farmacéutica</h4>
+          <p>¿Tienes dudas sobre un medicamento? Escríbenos y te orientamos antes de comprar.</p>
+          <a class="footer-whatsapp" href="https://wa.me/59171234567" target="_blank" rel="noopener">{{ icon('phone', 17) }} Escríbenos por WhatsApp</a>
+          <span class="footer-schedule">{{ icon('clock', 15) }} {{ brand_schedule }}</span>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© {{ current_year }} {{ brand_legal }} · NIT 1234567890 · El Alto, Bolivia.</p>
+        <div class="footer-payments">
+          <span>Pagos:</span>
+          <span class="pay-pill">Efectivo</span>
+          <span class="pay-pill">QR</span>
+          <span class="pay-pill">Tarjeta</span>
+        </div>
+      </div>
+
+      <div class="academic-credit">
+        <span class="academic-credit__mark">{{ icon('cross', 15, '', 2.2) }}</span>
+        <p>
+          Proyecto académico desarrollado para <strong>{{ brand_legal }}</strong> ·
+          <strong>{{ career }}</strong> · {{ university }}
+        </p>
+        <span class="academic-credit__stack">Flask · SQLAlchemy · Flask-Ninja</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-stack" data-toast-stack aria-live="polite">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="toast toast--{{ category }}" data-toast>
+          <span class="toast__icon">
+            {% if category == 'success' %}{{ icon('check-circle', 19) }}
+            {% elif category == 'danger' %}{{ icon('alert-circle', 19) }}
+            {% elif category == 'warning' %}{{ icon('alert-triangle', 19) }}
+            {% else %}{{ icon('info', 19) }}{% endif %}
+          </span>
+          <p>{{ message }}</p>
+          <button type="button" class="toast__close" aria-label="Cerrar aviso" data-toast-close>{{ icon('x', 16) }}</button>
+        </div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <script src="{{ url_for('static', filename='js/store.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

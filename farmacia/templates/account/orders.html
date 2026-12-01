@@ -1,0 +1,44 @@
+{% extends "account/layout.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import status_badge %}
+
+{% block title %}Mis pedidos · Aduviri Farmacia{% endblock %}
+
+{% block account_content %}
+<div class="account-welcome">
+  <div>
+    <h1>Mis pedidos</h1>
+    <p>Consulta el estado y el detalle de todas tus compras en Aduviri.</p>
+  </div>
+  <a class="btn btn--primary btn--sm" href="{{ url_for('main.catalog') }}">{{ icon('plus', 15) }} Nuevo pedido</a>
+</div>
+
+<section class="account-card">
+  <div class="account-card__head">
+    <h2>Historial de pedidos</h2>
+    <span class="badge badge--neutral">{{ orders|length }} pedido{{ '' if orders|length == 1 else 's' }}</span>
+  </div>
+  {% if orders %}
+    <div class="order-list">
+      {% for order in orders %}
+        <a class="order-row" href="{{ url_for('account.order_detail', code=order.code) }}">
+          <div class="order-row__main">
+            <strong>{{ order.code }}</strong>
+            <span>{{ order.created_at|date_label }} · {{ order.item_count }} producto{{ '' if order.item_count == 1 else 's' }} · {{ order.payment_label }}</span>
+          </div>
+          {{ status_badge(order) }}
+          <span class="order-row__total">{{ order.total|money }}</span>
+          <span class="order-row__arrow">{{ icon('chevron-right', 16) }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state" style="padding: 44px 20px;">
+      <span class="empty-state__icon">{{ icon('package', 28) }}</span>
+      <h3>Todavía no tienes pedidos</h3>
+      <p>Explora nuestros productos y realiza tu primera compra con entrega a domicilio.</p>
+      <a class="btn btn--primary" href="{{ url_for('main.catalog') }}">Explorar catálogo {{ icon('arrow-right', 16) }}</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

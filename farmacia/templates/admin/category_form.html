@@ -1,0 +1,99 @@
+{% extends "admin/base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import field_error %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}{{ subtitle }}{% endblock %}
+
+{% block content %}
+<nav class="admin-breadcrumb">
+  <a href="{{ url_for('admin.categories') }}">Categorías</a>
+  {{ icon('chevron-right', 12) }}
+  <span>{{ 'Nueva categoría' if is_new else category.name }}</span>
+</nav>
+
+<form method="post" class="product-form" novalidate>
+  {{ form.hidden_tag() }}
+
+  <div class="product-form__main">
+    <section class="panel form-panel">
+      <div class="panel__head">
+        <div>
+          <h2 class="panel__title">Información de la categoría</h2>
+          <p class="panel__sub">Cómo se muestra en el menú y el catálogo de la tienda.</p>
+        </div>
+      </div>
+      <div class="panel__body">
+        <div class="form-grid">
+          <div class="form-group span-2">
+            <label class="field-label" for="name">Nombre de la categoría</label>
+            {{ form.name(class="input" + (" has-error" if form.name.errors else ""), id="name") }}
+            {{ field_error(form.name) }}
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="icon">Icono</label>
+            {{ form.icon(class="select" + (" has-error" if form.icon.errors else ""), id="icon") }}
+            {{ field_error(form.icon) }}
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="sort_order">Orden en el menú <span>Opcional</span></label>
+            {{ form.sort_order(class="input" + (" has-error" if form.sort_order.errors else ""), id="sort_order") }}
+            {{ field_error(form.sort_order) }}
+          </div>
+          <div class="form-group span-2">
+            <label class="field-label" for="description">Descripción</label>
+            {{ form.description(class="textarea", id="description", rows="3") }}
+            {{ field_error(form.description) }}
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="product-form__side">
+    <section class="panel form-panel">
+      <div class="panel__head">
+        <div>
+          <h2 class="panel__title">Visibilidad</h2>
+          <p class="panel__sub">Controla si aparece en la tienda.</p>
+        </div>
+      </div>
+      <div class="panel__body">
+        <div class="switch-list">
+          <label class="switch-row">
+            <div>
+              <strong>Categoría activa</strong>
+              <span>Visible en el menú y el catálogo.</span>
+            </div>
+            {{ form.is_active(class="switch-input") }}
+          </label>
+        </div>
+      </div>
+    </section>
+
+    {% if not is_new and category %}
+      <section class="panel form-panel">
+        <div class="panel__head">
+          <div>
+            <h2 class="panel__title">Ficha rápida</h2>
+          </div>
+        </div>
+        <div class="panel__body">
+          <div class="meta-list">
+            <div><span>Slug</span><strong>{{ category.slug }}</strong></div>
+            <div><span>Productos</span><strong>{{ category.products|length }} productos</strong></div>
+            <div><span>Creada</span><strong>{{ category.created_at|date_label }}</strong></div>
+            <div><span>Actualizada</span><strong>{{ category.updated_at|date_label }}</strong></div>
+          </div>
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="form-actions">
+      <button class="btn btn--primary btn--block" type="submit">{{ icon('check', 17) }} {{ 'Crear categoría' if is_new else 'Guardar cambios' }}</button>
+      <a class="btn btn--ghost btn--block" href="{{ url_for('admin.categories') }}">Cancelar</a>
+    </section>
+  </aside>
+</form>
+{% endblock %}

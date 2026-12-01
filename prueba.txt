@@ -1,0 +1,2 @@
+Admin	admin@aduvirisa.com	Admin123!
+Cliente	cliente@demo.com	Demo123!

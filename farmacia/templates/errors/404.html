@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Página no encontrada · Aduviri Farmacia{% endblock %}
+
+{% block content %}
+<section class="error-page">
+  <div class="error-card">
+    <span class="error-card__code">404</span>
+    <h1>Página no encontrada</h1>
+    <p>La página que buscas no existe o fue movida. Revisa la dirección o vuelve al catálogo para seguir comprando.</p>
+    <div class="hero-actions" style="justify-content: center; margin-top: 20px;">
+      <a class="btn btn--primary" href="{{ url_for('main.catalog') }}">{{ icon('grid', 16) }} Ver catálogo</a>
+      <a class="btn btn--outline" href="{{ url_for('main.index') }}">{{ icon('home', 16) }} Ir al inicio</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

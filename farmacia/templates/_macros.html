@@ -1,0 +1,73 @@
+{% from "_icons.html" import icon %}
+
+{% macro product_card(product) -%}
+<article class="product-card">
+  <a class="product-media" href="{{ url_for('main.product_detail', slug=product.slug) }}" aria-label="Ver {{ product.name }}">
+    <span class="product-media__shape"></span>
+    <span class="product-icon">{{ icon(product.category.icon if product.category else 'pill', 62) }}</span>
+    <span class="product-badges">
+      {% if product.is_out_of_stock %}
+        <span class="badge badge--danger">Agotado</span>
+      {% elif product.on_sale %}
+        <span class="badge badge--sale">-{{ product.discount_percent }}%</span>
+      {% endif %}
+      {% if product.requires_prescription %}
+        <span class="badge badge--rx">Receta</span>
+      {% endif %}
+    </span>
+  </a>
+  <div class="product-body">
+    <span class="product-category">{{ product.category_name }}</span>
+    <h3 class="product-name"><a href="{{ url_for('main.product_detail', slug=product.slug) }}">{{ product.name }}</a></h3>
+    <p class="product-presentation">{{ product.presentation or product.laboratory or 'Producto de farmacia' }}</p>
+    <div class="product-footer">
+      <div class="product-price">
+        <strong>{{ product.price|money }}</strong>
+        {% if product.on_sale %}<s>{{ product.compare_at_price|money }}</s>{% endif %}
+      </div>
+      <form action="{{ url_for('main.cart_add', product_id=product.id) }}" method="post" class="quick-add">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="qty" value="1">
+        <input type="hidden" name="next" value="{{ request.full_path }}">
+        <button class="btn-icon btn-icon--brand" type="submit" title="Agregar al carrito" {% if product.is_out_of_stock %}disabled{% endif %}>
+          {{ icon('plus', 18) }}
+        </button>
+      </form>
+    </div>
+    {% if product.is_low_stock %}
+      <p class="product-stock-note">{{ icon('alert-circle', 13) }} Quedan {{ product.stock }} unidades</p>
+    {% endif %}
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro status_badge(order) -%}
+<span class="badge badge--{{ order.status_class }}">{{ order.status_label }}</span>
+{%- endmacro %}
+
+{% macro stock_badge(product) -%}
+<span class="badge badge--{{ product.stock_class }}">{{ product.stock_status }}</span>
+{%- endmacro %}
+
+{% macro avatar(user, size='md') -%}
+<span class="avatar avatar--{{ size }}">{{ user.initials }}</span>
+{%- endmacro %}
+
+{% macro category_tile(item) -%}
+<a class="category-card" href="{{ url_for('main.catalog', categoria=item.category.slug) }}">
+  <span class="category-card__icon">{{ icon(item.category.icon, 34) }}</span>
+  <span class="category-card__body">
+    <strong>{{ item.category.name }}</strong>
+    <span>{{ item.count }} productos</span>
+  </span>
+  <span class="category-card__arrow">{{ icon('arrow-up-right', 16) }}</span>
+</a>
+{%- endmacro %}
+
+{% macro field_error(field) -%}
+{% if field.errors %}
+  <ul class="field-errors">
+    {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+  </ul>
+{% endif %}
+{%- endmacro %}
