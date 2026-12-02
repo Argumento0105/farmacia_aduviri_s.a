@@ -32,28 +32,47 @@
         <a class="admin-nav-link {{ 'is-active' if ep == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">
           {{ icon('grid', 18) }} <span>Panel de control</span>
         </a>
-        <a class="admin-nav-link {{ 'is-active' if ep in ['admin.orders', 'admin.order_detail', 'admin.order_status'] }}" href="{{ url_for('admin.orders') }}">
+        <a class="admin-nav-link {{ 'is-active' if request.blueprint == 'crudpedidos' }}" href="{{ url_for('crudpedidos.index') }}">
           {{ icon('clipboard', 18) }} <span>Pedidos</span>
         </a>
       </div>
 
       <div class="admin-nav-group">
         <span class="admin-nav-group__label">Catálogo</span>
-        <a class="admin-nav-link {{ 'is-active' if ep in ['admin.categories', 'admin.category_new', 'admin.category_edit', 'admin.category_toggle'] }}" href="{{ url_for('admin.categories') }}">
+        <a class="admin-nav-link {{ 'is-active' if request.blueprint == 'crudcategorias' }}" href="{{ url_for('crudcategorias.index') }}">
           {{ icon('tag', 18) }} <span>Categorías</span>
         </a>
-        <a class="admin-nav-link {{ 'is-active' if ep in ['admin.products', 'admin.product_new', 'admin.product_edit', 'admin.product_toggle'] }}" href="{{ url_for('admin.products') }}">
+        <a class="admin-nav-link {{ 'is-active' if request.blueprint == 'crudproductos' }}" href="{{ url_for('crudproductos.index') }}">
           {{ icon('pill', 18) }} <span>Productos</span>
         </a>
-        <a class="admin-nav-link {{ 'is-active' if ep in ['admin.inventory', 'admin.inventory_adjust'] }}" href="{{ url_for('admin.inventory') }}">
+        <a class="admin-nav-link {{ 'is-active' if request.blueprint == 'crudinventario' }}" href="{{ url_for('crudinventario.index') }}">
           {{ icon('boxes', 18) }} <span>Inventario</span>
+        </a>
+        <a class="admin-nav-link {{ 'is-active' if request.blueprint == 'crudproveedores' }}" href="{{ url_for('crudproveedores.index') }}">
+          {{ icon('truck', 18) }} <span>Proveedores</span>
+        </a>
+      </div>
+
+      <div class="admin-nav-group">
+        <span class="admin-nav-group__label">Marketing</span>
+        <a class="admin-nav-link {{ 'is-active' if request.blueprint == 'crudcupones' }}" href="{{ url_for('crudcupones.index') }}">
+          {{ icon('percent', 18) }} <span>Cupones</span>
+        </a>
+        <a class="admin-nav-link {{ 'is-active' if request.blueprint == 'crudresenas' }}" href="{{ url_for('crudresenas.index') }}">
+          {{ icon('star', 18) }} <span>Reseñas</span>
+        </a>
+        <a class="admin-nav-link {{ 'is-active' if request.blueprint == 'crudbanners' }}" href="{{ url_for('crudbanners.index') }}">
+          {{ icon('image', 18) }} <span>Carrusel</span>
         </a>
       </div>
 
       <div class="admin-nav-group">
         <span class="admin-nav-group__label">Comunidad</span>
-        <a class="admin-nav-link {{ 'is-active' if ep in ['admin.users', 'admin.user_toggle'] }}" href="{{ url_for('admin.users') }}">
+        <a class="admin-nav-link {{ 'is-active' if request.blueprint == 'crudclientes' }}" href="{{ url_for('crudclientes.index') }}">
           {{ icon('users', 18) }} <span>Clientes</span>
+        </a>
+        <a class="admin-nav-link {{ 'is-active' if request.blueprint == 'crudsucursales' }}" href="{{ url_for('crudsucursales.index') }}">
+          {{ icon('map-pin', 18) }} <span>Sucursales</span>
         </a>
         <a class="admin-nav-link" href="{{ url_for('main.index') }}" target="_blank" rel="noopener">
           {{ icon('external-link', 18) }} <span>Ver tienda</span>
@@ -91,7 +110,7 @@
       <div class="admin-topbar__right">
         <span class="admin-date">{{ icon('calendar', 15) }} {% block page_date %}{{ today_label if today_label else '' }}{% endblock %}</span>
         <a class="admin-icon-btn" href="{{ url_for('main.index') }}" target="_blank" rel="noopener" title="Ver tienda">{{ icon('home', 18) }}</a>
-        <a class="admin-icon-btn" href="{{ url_for('admin.orders', estado='pendiente') }}" title="Pedidos pendientes">{{ icon('bell', 18) }}<span class="admin-dot"></span></a>
+        <a class="admin-icon-btn" href="{{ url_for('crudpedidos.index', estado='pendiente') }}" title="Pedidos pendientes">{{ icon('bell', 18) }}<span class="admin-dot"></span></a>
         <span class="admin-topbar__avatar avatar avatar--admin">{{ current_user.initials }}</span>
       </div>
     </header>

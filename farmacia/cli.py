@@ -10,7 +10,20 @@ from flask import Flask
 from sqlalchemy import func, inspect, select
 
 from .extensions import db
-from .models import Category, Order, OrderItem, Product, StockMovement, User, utcnow
+from .models import (
+    Banner,
+    Branch,
+    Category,
+    Coupon,
+    Order,
+    OrderItem,
+    Product,
+    Review,
+    StockMovement,
+    Supplier,
+    User,
+    utcnow,
+)
 from .utils import slugify
 
 CATEGORIES = [
@@ -104,6 +117,227 @@ CUSTOMERS = [
     ("Lucía Apaza Vargas", "lucia.apaza@demo.com", "76789012", "Zona Santiago de Lacaya, El Alto"),
     ("Roberto Nina Callisaya", "roberto.nina@demo.com", "77890123", "Zona Ceja de El Alto, av. 6 de Marzo"),
 ]
+
+SUPPLIERS = [
+    {
+        "name": "Laboratorios Bagó",
+        "contact_name": "Lic. Ana Pérez",
+        "phone": "71200100",
+        "email": "ventas@bago.com.bo",
+        "address": "La Paz, Bolivia",
+        "notes": "Medicamentos de marca y genéricos. Entrega en 48 horas.",
+    },
+    {
+        "name": "Lafar Bolivia",
+        "contact_name": "Ing. Luis Rojas",
+        "phone": "71200200",
+        "email": "pedidos@lafar.com.bo",
+        "address": "El Alto, Bolivia",
+        "notes": "Analgésicos y tratamientos de venta libre.",
+    },
+    {
+        "name": "Sigma Farmacéutica",
+        "contact_name": "Lic. Carla Méndez",
+        "phone": "71200300",
+        "email": "contacto@sigma.com.bo",
+        "address": "Santa Cruz, Bolivia",
+        "notes": "Antibióticos y medicamentos bajo receta.",
+    },
+    {
+        "name": "Distribuidora Vita",
+        "contact_name": "Sr. Mario Quispe",
+        "phone": "71200400",
+        "email": "ventas@vita.com.bo",
+        "address": "La Paz, Bolivia",
+        "notes": "Vitaminas, suplementos y productos naturales.",
+    },
+    {
+        "name": "Dermosalud Distribuciones",
+        "contact_name": "Dra. Elena Vargas",
+        "phone": "71200500",
+        "email": "pedidos@dermosalud.com.bo",
+        "address": "La Paz, Bolivia",
+        "notes": "Dermocosmética, higiene y cuidado personal.",
+    },
+    {
+        "name": "Babysoft Import",
+        "contact_name": "Sra. Paola Ríos",
+        "phone": "71200600",
+        "email": "ventas@babysoft.com.bo",
+        "address": "Cochabamba, Bolivia",
+        "notes": "Pañales, fórmulas y cuidado del bebé.",
+    },
+    {
+        "name": "MediHome Equipos",
+        "contact_name": "Tec. Jorge Salazar",
+        "phone": "71200700",
+        "email": "soporte@medihome.com.bo",
+        "address": "La Paz, Bolivia",
+        "notes": "Equipos médicos con garantía y soporte técnico.",
+    },
+    {
+        "name": "CuraMed Insumos",
+        "contact_name": "Lic. Silvia Torrez",
+        "phone": "71200800",
+        "email": "ventas@curamed.com.bo",
+        "address": "El Alto, Bolivia",
+        "notes": "Insumos de primeros auxilios y protección.",
+    },
+]
+
+LAB_SUPPLIERS = {
+    "Bagó": "Laboratorios Bagó",
+    "Bayer": "Laboratorios Bagó",
+    "Boehringer": "Laboratorios Bagó",
+    "Lafar": "Lafar Bolivia",
+    "Sigma": "Sigma Farmacéutica",
+    "Farmedical": "Sigma Farmacéutica",
+    "Pharmavita": "Sigma Farmacéutica",
+    "Vita": "Distribuidora Vita",
+    "Labovida": "Distribuidora Vita",
+    "Farmex": "Distribuidora Vita",
+    "Natural Health": "Distribuidora Vita",
+    "Dermosalud": "Dermosalud Distribuciones",
+    "Asepxia": "Dermosalud Distribuciones",
+    "Capil": "Dermosalud Distribuciones",
+    "Oral Care": "Dermosalud Distribuciones",
+    "Babysoft": "Babysoft Import",
+    "Nutribaby": "Babysoft Import",
+    "MediHome": "MediHome Equipos",
+    "CuraMed": "CuraMed Insumos",
+    "SafeHands": "CuraMed Insumos",
+    "Aduviri": "CuraMed Insumos",
+    "Gel": "CuraMed Insumos",
+}
+
+CATEGORY_IMAGES = {
+    "medicamentos": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=75",
+    "vitaminas": "https://images.unsplash.com/photo-1471864190281-a93a3070b6de?auto=format&fit=crop&w=600&q=75",
+    "cuidado-personal": "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=75",
+    "bebe": "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=600&q=75",
+    "equipos": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=75",
+    "primeros-auxilios": "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=600&q=75",
+}
+
+BANNERS = [
+    {
+        "title": "Tu salud, primero.",
+        "subtitle": "Medicamentos originales, vitaminas y cuidado personal con entrega a domicilio en El Alto.",
+        "image_url": "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1600&q=80",
+        "link_url": "/catalogo",
+        "cta_label": "Comprar ahora",
+        "sort_order": 1,
+    },
+    {
+        "title": "Ofertas de la semana",
+        "subtitle": "Descuentos en analgésicos, protectores solares y equipos para cuidar de tu familia.",
+        "image_url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1600&q=80",
+        "link_url": "/catalogo?ofertas=1",
+        "cta_label": "Ver ofertas",
+        "sort_order": 2,
+    },
+    {
+        "title": "Asesoría farmacéutica",
+        "subtitle": "Nuestro equipo te acompaña en cada compra con atención cercana y profesional.",
+        "image_url": "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=1600&q=80",
+        "link_url": "/nosotros",
+        "cta_label": "Conócenos",
+        "sort_order": 3,
+    },
+]
+
+BRANCHES = [
+    {
+        "name": "Sucursal Central",
+        "address": "Av. 6 de Marzo N.º 1450, El Alto",
+        "phone": "71234567",
+        "schedule": "Lun. a Dom. · 08:00 a 22:00",
+        "manager_name": "Lic. Ana Pérez",
+        "notes": "Atención farmacéutica y entrega a domicilio.",
+        "sort_order": 1,
+    },
+    {
+        "name": "Sucursal Ceja",
+        "address": "Av. Juan Pablo II, zona Ceja de El Alto",
+        "phone": "72345678",
+        "schedule": "Lun. a Sáb. · 08:30 a 21:00",
+        "manager_name": "Lic. Carla Méndez",
+        "notes": "Medicamentos bajo receta y control de presión arterial.",
+        "sort_order": 2,
+    },
+    {
+        "name": "Sucursal Ciudad Satélite",
+        "address": "Calle 12, zona Ciudad Satélite, El Alto",
+        "phone": "73456789",
+        "schedule": "Lun. a Dom. · 09:00 a 21:30",
+        "manager_name": "Lic. Silvia Torrez",
+        "notes": "Cuidado personal, bebé y equipos médicos.",
+        "sort_order": 3,
+    },
+]
+
+COUPONS = [
+    {
+        "code": "ADUVIRI10",
+        "description": "10% de descuento en tu compra",
+        "discount_type": "percent",
+        "value": "10.00",
+        "min_purchase": "50.00",
+        "days_from": -10,
+        "days_until": 60,
+        "max_uses": 500,
+        "used_count": 42,
+        "is_active": True,
+    },
+    {
+        "code": "BIENVENIDA15",
+        "description": "15% para nuevos clientes",
+        "discount_type": "percent",
+        "value": "15.00",
+        "min_purchase": "80.00",
+        "days_from": -30,
+        "days_until": 120,
+        "max_uses": 200,
+        "used_count": 18,
+        "is_active": True,
+    },
+    {
+        "code": "ENVIOGRATIS",
+        "description": "Envío gratis en compras mayores a Bs. 100",
+        "discount_type": "fixed",
+        "value": "10.00",
+        "min_purchase": "100.00",
+        "days_from": -5,
+        "days_until": 45,
+        "max_uses": None,
+        "used_count": 7,
+        "is_active": True,
+    },
+    {
+        "code": "SALUD20",
+        "description": "20% en vitaminas y suplementos",
+        "discount_type": "percent",
+        "value": "20.00",
+        "min_purchase": "150.00",
+        "days_from": -90,
+        "days_until": -1,
+        "max_uses": 100,
+        "used_count": 100,
+        "is_active": False,
+    },
+]
+
+REVIEWS = [
+    ("MED-001", "María Quispe", 5, "Excelente precio y llegó rápido. Siempre compro aquí.", True),
+    ("MED-001", "Juan Mamani", 4, "Buen producto, la entrega tardó un poco pero todo bien.", True),
+    ("VIT-001", "Ana Flores", 5, "La vitamina C se disuelve rápido y el sabor es agradable.", True),
+    ("VIT-004", "Carlos Choque", 5, "Muy buena calidad, lo recomiendo para el corazón.", True),
+    ("CUI-002", "Lucía Apaza", 4, "Protege bien del sol, no deja la piel grasosa.", True),
+    ("BEB-001", "Roberto Nina", 5, "Pañales suaves y absorbentes. Mi bebé está feliz.", True),
+    ("EQP-001", "Cliente Demo", 5, "El termómetro es preciso y fácil de usar.", True),
+    ("AUX-001", "María Quispe", 4, "El botiquín trae lo necesario para emergencias.", False),
+]
+
 
 
 def _description(name: str, presentation: str, laboratory: str, category: str) -> str:
@@ -347,6 +581,117 @@ def _seed_movements(now: datetime, products: list[Product]) -> None:
             )
 
 
+def _get_or_create(model, defaults: dict | None = None, **lookup):
+    """Devuelve el registro que coincide con ``lookup`` o lo crea."""
+    instance = db.session.scalar(select(model).filter_by(**lookup))
+    if instance is not None:
+        return instance
+    params = dict(lookup)
+    if defaults:
+        params.update(defaults)
+    instance = model(**params)
+    db.session.add(instance)
+    db.session.flush()
+    return instance
+
+
+def _seed_extras(now: datetime) -> None:
+    """Proveedores, cupones, reseñas, banners y sucursales (idempotente)."""
+    today = now.date()
+
+    suppliers: dict[str, Supplier] = {}
+    for data in SUPPLIERS:
+        suppliers[data["name"]] = _get_or_create(
+            Supplier,
+            name=data["name"],
+            defaults={
+                "contact_name": data["contact_name"],
+                "phone": data["phone"],
+                "email": data["email"],
+                "address": data["address"],
+                "notes": data["notes"],
+                "is_active": True,
+            },
+        )
+
+    # Asigna proveedor e imagen URL a los productos que aún no los tengan.
+    for product in db.session.scalars(select(Product)).unique().all():
+        if not product.supplier_id:
+            supplier_name = LAB_SUPPLIERS.get(product.laboratory or "")
+            supplier = suppliers.get(supplier_name)
+            if supplier is not None:
+                product.supplier_id = supplier.id
+        if not product.image_url and product.category is not None:
+            product.image_url = CATEGORY_IMAGES.get(product.category.slug)
+
+    for data in COUPONS:
+        _get_or_create(
+            Coupon,
+            code=data["code"],
+            defaults={
+                "description": data["description"],
+                "discount_type": data["discount_type"],
+                "value": Decimal(data["value"]),
+                "min_purchase": Decimal(data["min_purchase"]),
+                "valid_from": today + timedelta(days=data["days_from"]),
+                "valid_until": today + timedelta(days=data["days_until"]),
+                "max_uses": data["max_uses"],
+                "used_count": data["used_count"],
+                "is_active": data["is_active"],
+            },
+        )
+
+    products_by_sku = {
+        product.sku: product
+        for product in db.session.scalars(select(Product)).unique().all()
+    }
+    for sku, author, rating, comment, visible in REVIEWS:
+        product = products_by_sku.get(sku)
+        if product is None:
+            continue
+        _get_or_create(
+            Review,
+            product_id=product.id,
+            author_name=author,
+            defaults={
+                "rating": rating,
+                "comment": comment,
+                "is_visible": visible,
+            },
+        )
+
+    for data in BANNERS:
+        _get_or_create(
+            Banner,
+            title=data["title"],
+            defaults={
+                "subtitle": data["subtitle"],
+                "image_url": data["image_url"],
+                "link_url": data["link_url"],
+                "cta_label": data["cta_label"],
+                "sort_order": data["sort_order"],
+                "is_active": True,
+            },
+        )
+
+    for data in BRANCHES:
+        _get_or_create(
+            Branch,
+            name=data["name"],
+            defaults={
+                "address": data["address"],
+                "phone": data["phone"],
+                "schedule": data["schedule"],
+                "manager_name": data["manager_name"],
+                "notes": data["notes"],
+                "sort_order": data["sort_order"],
+                "is_active": True,
+            },
+        )
+
+    db.session.flush()
+
+
 def _seed(now: datetime) -> None:
     categories: dict[str, Category] = {}
     for index, data in enumerate(CATEGORIES):
@@ -408,6 +753,7 @@ def _seed(now: datetime) -> None:
     users = _seed_users(now)
     _seed_orders(now, users, products)
     _seed_movements(now, product_list)
+    _seed_extras(now)
     db.session.commit()
 
 
@@ -435,3 +781,20 @@ def register_cli(app: Flask) -> None:
         click.echo("  Admin       : admin@aduvirisa.com / Admin123!")
         click.echo("  Cliente     : cliente@demo.com / Demo123!")
         click.echo("  API docs    : /api/docs")
+
+    @app.cli.command("seed-extra")
+    def seed_extra_command() -> None:
+        """Agrega proveedores, cupones, reseñas, banners y sucursales."""
+        inspector = inspect(db.engine)
+        if not inspector.has_table("suppliers"):
+            click.echo(
+                "La base de datos no tiene las tablas nuevas. Ejecuta primero:\n"
+                "  flask --app run.py db upgrade"
+            )
+            raise SystemExit(1)
+
+        _seed_extras(utcnow())
+        db.session.commit()
+        click.echo("Datos complementarios cargados correctamente:")
+        click.echo("  · Proveedores, cupones, reseñas, banners y sucursales")
+        click.echo("  · Imágenes URL y proveedor asignados a los productos existentes")

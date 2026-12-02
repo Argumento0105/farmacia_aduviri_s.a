@@ -1,0 +1,196 @@
+{% extends "admin/base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import field_error %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}{{ subtitle }}{% endblock %}
+
+{% block content %}
+<nav class="admin-breadcrumb">
+  <a href="{{ url_for('crudpedidos.index') }}">Pedidos</a>
+  {{ icon('chevron-right', 12) }}
+  <span>{{ 'Nuevo pedido' if is_new else order.code }}</span>
+</nav>
+
+<form method="post" class="product-form" novalidate data-order-form data-fee="{{ fee }}" data-threshold="{{ threshold }}">
+  {{ form.hidden_tag() }}
+
+  <div class="product-form__main">
+    <section class="panel form-panel">
+      <div class="panel__head">
+        <div>
+          <h2 class="panel__title">Datos del pedido</h2>
+          <p class="panel__sub">Cliente, estado y forma de pago.</p>
+        </div>
+      </div>
+      <div class="panel__body">
+        <div class="form-grid">
+          <div class="form-group span-2">
+            <label class="field-label" for="user_id">Cliente</label>
+            {{ form.user_id(class="select" + (" has-error" if form.user_id.errors else ""), id="user_id") }}
+            {{ field_error(form.user_id) }}
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="status">Estado</label>
+            {{ form.status(class="select" + (" has-error" if form.status.errors else ""), id="status") }}
+            {{ field_error(form.status) }}
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="payment_method">Método de pago</label>
+            {{ form.payment_method(class="select" + (" has-error" if form.payment_method.errors else ""), id="payment_method") }}
+            {{ field_error(form.payment_method) }}
+          </div>
+          <div class="form-group span-2">
+            <label class="checkbox">
+              {{ form.prescription_confirmed() }}
+              <span>{{ form.prescription_confirmed.label.text }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel form-panel">
+      <div class="panel__head">
+        <div>
+          <h2 class="panel__title">Entrega</h2>
+          <p class="panel__sub">Datos de envío y contacto.</p>
+        </div>
+      </div>
+      <div class="panel__body">
+        <div class="form-grid">
+          <div class="form-group span-2">
+            <label class="field-label" for="delivery_address">Dirección de entrega</label>
+            {{ form.delivery_address(class="input" + (" has-error" if form.delivery_address.errors else ""), id="delivery_address") }}
+            {{ field_error(form.delivery_address) }}
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="delivery_city">Ciudad / zona</label>
+            {{ form.delivery_city(class="select" + (" has-error" if form.delivery_city.errors else ""), id="delivery_city") }}
+            {{ field_error(form.delivery_city) }}
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="contact_phone">Celular de contacto</label>
+            {{ form.contact_phone(class="input" + (" has-error" if form.contact_phone.errors else ""), id="contact_phone") }}
+            {{ field_error(form.contact_phone) }}
+          </div>
+          <div class="form-group span-2">
+            <label class="field-label" for="delivery_reference">Referencia</label>
+            {{ form.delivery_reference(class="input", id="delivery_reference") }}
+            {{ field_error(form.delivery_reference) }}
+          </div>
+          <div class="form-group span-2">
+            <label class="field-label" for="notes">Notas</label>
+            {{ form.notes(class="textarea", id="notes", rows="3") }}
+            {{ field_error(form.notes) }}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel form-panel">
+      <div class="panel__head panel__head--toolbar">
+        <div>
+          <h2 class="panel__title">Productos del pedido</h2>
+          <p class="panel__sub">Agrega productos y cantidades. El stock se ajusta al guardar.</p>
+        </div>
+        <button class="btn btn--outline btn--sm" type="button" data-order-add>{{ icon('plus', 14) }} Agregar producto</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table order-items-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody data-order-rows>
+            {% for item in items %}
+              <tr data-order-row>
+                <td>
+                  <select name="product_id" class="select" data-order-product aria-label="Producto">
+                    <option value="">— Selecciona un producto —</option>
+                    {% for product in products %}
+                      <option value="{{ product.id }}" data-price="{{ product.price }}" data-stock="{{ product.stock }}" {{ 'selected' if item.product_id == product.id }}>
+                        {{ product.name }} · {{ product.sku }} (stock {{ product.stock }})
+                      </option>
+                    {% endfor %}
+                  </select>
+                </td>
+                <td>
+                  <input class="input input--compact" type="number" name="quantity" min="1" max="999" value="{{ item.quantity }}" data-order-qty aria-label="Cantidad">
+                </td>
+                <td data-line-total>{{ (item.subtotal if item.subtotal is defined and item.subtotal else 0)|money }}</td>
+                <td>
+                  <button class="btn-icon btn-icon--danger" type="button" title="Quitar" data-order-remove>{{ icon('x', 15) }}</button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <template data-order-template>
+      <tr data-order-row>
+        <td>
+          <select name="product_id" class="select" data-order-product aria-label="Producto">
+            <option value="">— Selecciona un producto —</option>
+            {% for product in products %}
+              <option value="{{ product.id }}" data-price="{{ product.price }}" data-stock="{{ product.stock }}">
+                {{ product.name }} · {{ product.sku }} (stock {{ product.stock }})
+              </option>
+            {% endfor %}
+          </select>
+        </td>
+        <td>
+          <input class="input input--compact" type="number" name="quantity" min="1" max="999" value="1" data-order-qty aria-label="Cantidad">
+        </td>
+        <td data-line-total>{{ 0|money }}</td>
+        <td>
+          <button class="btn-icon btn-icon--danger" type="button" title="Quitar" data-order-remove>{{ icon('x', 15) }}</button>
+        </td>
+      </tr>
+    </template>
+  </div>
+
+  <aside class="product-form__side">
+    <section class="panel form-panel">
+      <div class="panel__head">
+        <div><h2 class="panel__title">Resumen</h2></div>
+      </div>
+      <div class="panel__body">
+        <div class="meta-list order-summary">
+          <div><span>Subtotal</span><strong data-order-subtotal>{{ 0|money }}</strong></div>
+          <div><span>Envío</span><strong data-order-delivery>{{ 0|money }}</strong></div>
+          <div><span>Total</span><strong data-order-total>{{ 0|money }}</strong></div>
+        </div>
+        <p class="field-help" style="margin-top:10px;">Envío gratis desde {{ threshold|money }}.</p>
+      </div>
+    </section>
+
+    {% if not is_new and order %}
+      <section class="panel form-panel">
+        <div class="panel__head">
+          <div><h2 class="panel__title">Ficha rápida</h2></div>
+        </div>
+        <div class="panel__body">
+          <div class="meta-list">
+            <div><span>Código</span><strong>{{ order.code }}</strong></div>
+            <div><span>Cliente</span><strong>{{ order.user.full_name }}</strong></div>
+            <div><span>Creado</span><strong>{{ order.created_at|date_label }}</strong></div>
+          </div>
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="form-actions">
+      <button class="btn btn--primary btn--block" type="submit">{{ icon('check', 17) }} {{ 'Registrar pedido' if is_new else 'Guardar cambios' }}</button>
+      <a class="btn btn--ghost btn--block" href="{{ url_for('crudpedidos.index') }}">Cancelar</a>
+    </section>
+  </aside>
+</form>
+{% endblock %}

@@ -4,6 +4,9 @@
 <article class="product-card">
   <a class="product-media" href="{{ url_for('main.product_detail', slug=product.slug) }}" aria-label="Ver {{ product.name }}">
     <span class="product-media__shape"></span>
+    {% if product.image_url %}
+      <img class="product-media__img" src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" onerror="this.remove()">
+    {% endif %}
     <span class="product-icon">{{ icon(product.category.icon if product.category else 'pill', 62) }}</span>
     <span class="product-badges">
       {% if product.is_out_of_stock %}

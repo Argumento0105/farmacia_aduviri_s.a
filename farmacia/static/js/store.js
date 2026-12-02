@@ -212,6 +212,85 @@
   }
 
   /* ------------------------------------------------------------------------
+     Carrusel principal de la farmacia
+     ------------------------------------------------------------------------ */
+  function initCarousel() {
+    const carousel = document.querySelector("[data-carousel]");
+    if (!carousel) return;
+
+    const slides = Array.from(carousel.querySelectorAll("[data-slide]"));
+    const dots = Array.from(carousel.querySelectorAll("[data-carousel-dot]"));
+    const prev = carousel.querySelector("[data-carousel-prev]");
+    const next = carousel.querySelector("[data-carousel-next]");
+    if (slides.length < 2) return;
+
+    let index = slides.findIndex((slide) => slide.classList.contains("is-active"));
+    if (index < 0) index = 0;
+    let timer = null;
+    const INTERVAL = 6500;
+
+    const show = (target) => {
+      index = (target + slides.length) % slides.length;
+      slides.forEach((slide, position) => {
+        const active = position === index;
+        slide.classList.toggle("is-active", active);
+        slide.setAttribute("aria-hidden", active ? "false" : "true");
+      });
+      dots.forEach((dot, position) => {
+        const active = position === index;
+        dot.classList.toggle("is-active", active);
+        dot.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    };
+
+    const start = () => {
+      stop();
+      timer = window.setInterval(() => show(index + 1), INTERVAL);
+    };
+    const stop = () => {
+      if (timer) window.clearInterval(timer);
+      timer = null;
+    };
+    const go = (target) => {
+      show(target);
+      start();
+    };
+
+    if (prev) prev.addEventListener("click", () => go(index - 1));
+    if (next) next.addEventListener("click", () => go(index + 1));
+    dots.forEach((dot, position) => dot.addEventListener("click", () => go(position)));
+
+    carousel.addEventListener("mouseenter", stop);
+    carousel.addEventListener("mouseleave", start);
+
+    let touchStartX = null;
+    carousel.addEventListener(
+      "touchstart",
+      (event) => {
+        touchStartX = event.changedTouches[0].clientX;
+      },
+      { passive: true }
+    );
+    carousel.addEventListener(
+      "touchend",
+      (event) => {
+        if (touchStartX === null) return;
+        const delta = event.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(delta) > 45) go(index + (delta < 0 ? 1 : -1));
+        touchStartX = null;
+      },
+      { passive: true }
+    );
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    start();
+  }
+
+  /* ------------------------------------------------------------------------
      Encabezado con sombra al desplazar
      ------------------------------------------------------------------------ */
   function initHeaderShadow() {
@@ -230,6 +309,7 @@
     initAccountPopover();
     initQtySteppers();
     initSearchSuggest();
+    initCarousel();
     initHeaderShadow();
   });
 })();

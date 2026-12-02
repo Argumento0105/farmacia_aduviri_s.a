@@ -23,6 +23,9 @@
         {% if product.on_sale %}<span class="badge badge--sale">-{{ product.discount_percent }}% descuento</span>{% endif %}
         {% if product.requires_prescription %}<span class="badge badge--rx">Requiere receta</span>{% endif %}
       </div>
+      {% if product.image_url %}
+        <img class="product-gallery__img" src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" onerror="this.remove()">
+      {% endif %}
       <div class="product-gallery__icon">{{ icon(product.category.icon, 100, '', 1.2) }}</div>
       <div class="product-gallery__note">{{ icon('shield-check', 14) }} Producto original · {{ product.laboratory or 'Aduviri Farmacia' }}</div>
     </div>
@@ -96,6 +99,7 @@
         <table class="spec-table">
           <tr><th>Código / SKU</th><td>{{ product.sku }}</td></tr>
           <tr><th>Laboratorio</th><td>{{ product.laboratory or 'No especificado' }}</td></tr>
+          <tr><th>Proveedor</th><td>{{ product.supplier_name }}</td></tr>
           <tr><th>Presentación</th><td>{{ product.presentation or 'No especificada' }}</td></tr>
           <tr><th>Categoría</th><td>{{ product.category.name }}</td></tr>
           <tr><th>Vencimiento</th><td>{{ product.expiry_label }}</td></tr>
@@ -112,6 +116,43 @@
       </aside>
     </div>
   </div>
+
+  <section class="reviews-section">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Opiniones de clientes</span>
+        <h2>Reseñas del producto</h2>
+        <p>
+          {% if product.reviews_count %}
+            {{ product.average_rating }} / 5 · {{ product.reviews_count }} opinión{{ '' if product.reviews_count == 1 else 'es' }} verificada{{ '' if product.reviews_count == 1 else 's' }}
+          {% else %}
+            Aún no hay opiniones publicadas para este producto.
+          {% endif %}
+        </p>
+      </div>
+    </div>
+    <div class="reviews-grid">
+      {% for review in product.visible_reviews %}
+        <article class="review-card">
+          <div class="review-card__head">
+            <span class="avatar avatar--sm">{{ review.author_name[:1]|upper }}</span>
+            <div>
+              <strong>{{ review.author_name }}</strong>
+              <span>{{ review.created_at|date_label }}</span>
+            </div>
+            <span class="stars" title="{{ review.rating }} de 5">{{ review.stars_label }}</span>
+          </div>
+          <p>{{ review.comment or 'El cliente no dejó un comentario.' }}</p>
+        </article>
+      {% else %}
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <span class="empty-state__icon">{{ icon('star', 26) }}</span>
+          <h3>Sé el primero en opinar</h3>
+          <p>Las reseñas publicadas desde el panel aparecerán aquí.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
 
   {% if related %}
     <section class="section section--canvas" style="border-radius: 24px; padding: 38px 26px; margin-bottom: 56px;">

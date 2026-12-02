@@ -172,11 +172,138 @@
     });
   }
 
+  /* ------------------------------------------------------------------------
+     Vista previa de imágenes por URL
+     ------------------------------------------------------------------------ */
+  function initImagePreview() {
+    const preview = document.querySelector("[data-image-preview]");
+    if (!preview) return;
+    const input = document.querySelector("[data-crud-form] input[name='image_url']");
+    if (!input) return;
+
+    const render = (url) => {
+      const value = (url || "").trim();
+      if (!value) {
+        preview.classList.remove("has-image");
+        preview.innerHTML =
+          '<span><svg class="icon" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="8.5" cy="9.5" r="1.6"></circle><path d="m21 15-5-5L5 20"></path></svg><small>Pega una URL de imagen</small></span>';
+        return;
+      }
+      preview.classList.add("has-image");
+      const img = preview.querySelector("img");
+      if (img) {
+        img.src = value;
+      } else {
+        preview.innerHTML = "";
+        const next = document.createElement("img");
+        next.alt = "Vista previa";
+        next.loading = "lazy";
+        next.src = value;
+        preview.appendChild(next);
+      }
+    };
+
+    input.addEventListener("input", () => render(input.value));
+    input.addEventListener("change", () => render(input.value));
+
+    const image = preview.querySelector("img");
+    if (image) {
+      image.addEventListener("error", () => {
+        preview.classList.remove("has-image");
+        preview.innerHTML = '<span class="image-preview__error">No se pudo cargar la imagen</span>';
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Editor de productos de un pedido
+     ------------------------------------------------------------------------ */
+  function formatMoney(amount) {
+    const fixed = (Math.round(amount * 100) / 100).toFixed(2);
+    const [whole, decimals] = fixed.split(".");
+    const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return "Bs. " + grouped + "," + decimals;
+  }
+
+  function initOrderItems() {
+    const form = document.querySelector("[data-order-form]");
+    if (!form) return;
+    const rows = form.querySelector("[data-order-rows]");
+    const template = form.querySelector("[data-order-template]");
+    const addBtn = form.querySelector("[data-order-add]");
+    const subtotalEl = form.querySelector("[data-order-subtotal]");
+    const deliveryEl = form.querySelector("[data-order-delivery]");
+    const totalEl = form.querySelector("[data-order-total]");
+    if (!rows || !template || !subtotalEl) return;
+
+    const fee = parseFloat(form.dataset.fee || "0") || 0;
+    const threshold = parseFloat(form.dataset.threshold || "0") || 0;
+
+    const recalc = () => {
+      let subtotal = 0;
+      rows.querySelectorAll("[data-order-row]").forEach((row) => {
+        const select = row.querySelector("[data-order-product]");
+        const qty = row.querySelector("[data-order-qty]");
+        const lineCell = row.querySelector("[data-line-total]");
+        const option = select && select.selectedOptions[0];
+        const price = option && option.dataset.price ? parseFloat(option.dataset.price) : 0;
+        const quantity = qty ? Math.max(parseInt(qty.value, 10) || 0, 0) : 0;
+        const line = price * quantity;
+        subtotal += line;
+        if (lineCell) lineCell.textContent = formatMoney(line);
+      });
+
+      const delivery = subtotal <= 0 ? 0 : subtotal >= threshold ? 0 : fee;
+      subtotalEl.textContent = formatMoney(subtotal);
+      if (deliveryEl) deliveryEl.textContent = delivery === 0 ? "Gratis" : formatMoney(delivery);
+      if (totalEl) totalEl.textContent = formatMoney(subtotal + delivery);
+    };
+
+    const bindRow = (row) => {
+      const select = row.querySelector("[data-order-product]");
+      const qty = row.querySelector("[data-order-qty]");
+      const remove = row.querySelector("[data-order-remove]");
+      if (select) select.addEventListener("change", recalc);
+      if (qty) {
+        qty.addEventListener("input", recalc);
+        qty.addEventListener("change", recalc);
+      }
+      if (remove) {
+        remove.addEventListener("click", () => {
+          if (rows.querySelectorAll("[data-order-row]").length > 1) {
+            row.remove();
+          } else {
+            if (select) select.value = "";
+            if (qty) qty.value = "1";
+          }
+          recalc();
+        });
+      }
+    };
+
+    if (addBtn) {
+      addBtn.addEventListener("click", () => {
+        const fragment = template.content.cloneNode(true);
+        rows.appendChild(fragment);
+        const row = rows.lastElementChild;
+        bindRow(row);
+        const select = row.querySelector("[data-order-product]");
+        if (select) select.focus();
+        recalc();
+      });
+    }
+
+    rows.querySelectorAll("[data-order-row]").forEach(bindRow);
+    recalc();
+  }
+
   onReady(() => {
     initToasts();
     initSidebar();
     initConfirms();
     initAdjustPopovers();
     initSubmitGuard();
+    initImagePreview();
+    initOrderItems();
   });
 })();

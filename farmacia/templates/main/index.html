@@ -5,39 +5,53 @@
 {% block title %}Aduviri Farmacia · Tu salud, primero{% endblock %}
 
 {% block content %}
-<section class="hero">
+<section class="hero hero--carousel">
   <div class="container">
-    <div class="hero-panel">
-      <div class="hero-copy">
-        <span class="hero-eyebrow">{{ icon('sparkles', 14) }} Farmacia de confianza en El Alto</span>
-        <h1>Tu salud,<br><span>primero.</span></h1>
-        <p>Medicamentos originales, vitaminas y cuidado personal con entrega a domicilio. Atención cercana y profesional para cuidar de ti y de tu familia.</p>
-        <div class="hero-actions">
-          <a class="btn btn--white btn--lg" href="{{ url_for('main.catalog') }}">Comprar ahora {{ icon('arrow-right', 17) }}</a>
-          <a class="btn btn--ghost btn--lg" href="{{ url_for('main.catalog', ofertas=1) }}">Ver ofertas</a>
+    {% if banners %}
+      <div class="carousel" data-carousel>
+        <div class="carousel__viewport">
+          {% for banner in banners %}
+            <article class="carousel-slide {{ 'is-active' if loop.first }}" data-slide aria-hidden="{{ 'false' if loop.first else 'true' }}">
+              <div class="carousel-slide__media" {% if banner.image_url %}style="background-image: url('{{ banner.image_url }}');"{% endif %}></div>
+              <div class="carousel-slide__overlay"></div>
+              <div class="carousel-slide__content">
+                <span class="hero-eyebrow">{{ icon('sparkles', 14) }} Farmacia Aduviri · El Alto</span>
+                <h1>{{ banner.title }}</h1>
+                {% if banner.subtitle %}<p>{{ banner.subtitle }}</p>{% endif %}
+                <div class="hero-actions">
+                  <a class="btn btn--white btn--lg" href="{{ banner.link_url or url_for('main.catalog') }}">
+                    {{ banner.cta_label or 'Comprar ahora' }} {{ icon('arrow-right', 17) }}
+                  </a>
+                  <a class="btn btn--ghost btn--lg" href="{{ url_for('main.catalog', ofertas=1) }}">Ver ofertas</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
         </div>
-        <div class="hero-trust">
-          <span>{{ icon('shield-check', 15) }} Productos 100% originales</span>
-          <span>{{ icon('truck', 15) }} Delivery en El Alto</span>
-          <span>{{ icon('phone', 15) }} Atención farmacéutica</span>
-        </div>
-      </div>
 
-      <div class="hero-visual" aria-hidden="true">
-        <div class="hero-orbit"></div>
-        <div class="hero-cross">
-          <div class="hero-cross__inner">{{ icon('cross', 66, '', 1.4) }}</div>
-        </div>
-        <div class="float-card float-card--top">
-          <span class="float-card__icon">{{ icon('shield-check', 18) }}</span>
-          <div><strong>Compra segura</strong><small>Productos originales</small></div>
-        </div>
-        <div class="float-card float-card--bottom">
-          <span class="float-card__icon">{{ icon('truck', 18) }}</span>
-          <div><strong>Delivery rápido</strong><small>En tu puerta, en El Alto</small></div>
+        {% if banners|length > 1 %}
+          <button class="carousel__nav carousel__nav--prev" type="button" data-carousel-prev aria-label="Anterior">{{ icon('chevron-left', 22) }}</button>
+          <button class="carousel__nav carousel__nav--next" type="button" data-carousel-next aria-label="Siguiente">{{ icon('chevron-right', 22) }}</button>
+          <div class="carousel__dots" role="tablist" aria-label="Diapositivas del carrusel">
+            {% for banner in banners %}
+              <button class="carousel__dot {{ 'is-active' if loop.first }}" type="button" data-carousel-dot aria-label="Ir al banner {{ loop.index }}" aria-selected="{{ 'true' if loop.first else 'false' }}"></button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="hero-panel">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">{{ icon('sparkles', 14) }} Farmacia de confianza en El Alto</span>
+          <h1>Tu salud,<br><span>primero.</span></h1>
+          <p>Medicamentos originales, vitaminas y cuidado personal con entrega a domicilio. Atención cercana y profesional para cuidar de ti y de tu familia.</p>
+          <div class="hero-actions">
+            <a class="btn btn--white btn--lg" href="{{ url_for('main.catalog') }}">Comprar ahora {{ icon('arrow-right', 17) }}</a>
+            <a class="btn btn--ghost btn--lg" href="{{ url_for('main.catalog', ofertas=1) }}">Ver ofertas</a>
+          </div>
         </div>
       </div>
-    </div>
+    {% endif %}
 
     <div class="trust-strip">
       <div class="trust-item">

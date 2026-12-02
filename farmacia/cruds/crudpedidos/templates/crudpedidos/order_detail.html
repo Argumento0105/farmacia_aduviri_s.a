@@ -8,7 +8,7 @@
 
 {% block content %}
 <nav class="admin-breadcrumb">
-  <a href="{{ url_for('admin.orders') }}">Pedidos</a>
+  <a href="{{ url_for('crudpedidos.index') }}">Pedidos</a>
   {{ icon('chevron-right', 12) }}
   <span>{{ order.code }}</span>
 </nav>
@@ -79,24 +79,22 @@
     <section class="panel">
       <div class="panel__head">
         <div>
-          <h2 class="panel__title">Actualizar estado</h2>
-          <p class="panel__sub">El cliente verá el cambio en su cuenta.</p>
+          <h2 class="panel__title">Acciones del pedido</h2>
+          <p class="panel__sub">Edita productos, estado o datos de entrega.</p>
         </div>
       </div>
       <div class="panel__body">
-        {% if order.status == 'cancelado' %}
-          <div class="inline-note inline-note--danger">{{ icon('alert-circle', 17) }} Este pedido está cancelado y no puede reabrirse.</div>
-        {% else %}
-          <form class="status-form" method="post" action="{{ url_for('admin.order_status', order_id=order.id) }}">
-            {{ form.hidden_tag() }}
-            <div class="form-group">
-              <label class="field-label" for="status">Nuevo estado</label>
-              {{ form.status(class="select", id="status") }}
-            </div>
-            <button class="btn btn--primary" type="submit">{{ icon('refresh', 16) }} Guardar estado</button>
+        <div class="order-actions">
+          {% if order.status == 'cancelado' %}
+            <div class="inline-note inline-note--danger">{{ icon('alert-circle', 17) }} Este pedido está cancelado: el stock ya fue devuelto.</div>
+          {% else %}
+            <a class="btn btn--primary" href="{{ url_for('crudpedidos.edit', order_id=order.id) }}">{{ icon('edit', 16) }} Editar pedido</a>
+          {% endif %}
+          <form action="{{ url_for('crudpedidos.delete', order_id=order.id) }}" method="post" data-confirm="¿Eliminar el pedido {{ order.code }}? Se devolverá el stock si no está cancelado.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn--outline btn--danger" type="submit">{{ icon('trash', 16) }} Eliminar pedido</button>
           </form>
-          <p class="field-help" style="margin-top:10px;">Al cancelar un pedido, el stock de sus productos se devuelve automáticamente.</p>
-        {% endif %}
+        </div>
       </div>
     </section>
   </div>
@@ -144,7 +142,7 @@
       </div>
     </section>
 
-    <a class="btn btn--outline btn--block" href="{{ url_for('admin.orders') }}">{{ icon('arrow-left', 15) }} Volver a pedidos</a>
+    <a class="btn btn--outline btn--block" href="{{ url_for('crudpedidos.index') }}">{{ icon('arrow-left', 15) }} Volver a pedidos</a>
   </aside>
 </div>
 {% endblock %}

@@ -15,24 +15,40 @@ interfaz en español, precios en bolivianos (Bs.) y diseño responsive.
 ## Características
 
 ### Tienda
-- Página de inicio con hero, categorías, productos destacados y ofertas.
+- Página de inicio con **carrusel administrable**, categorías, productos destacados y ofertas.
 - Catálogo con búsqueda, filtros por categoría, ofertas y productos con receta.
-- Ficha de producto con presentación, laboratorio, stock y descuentos.
+- Ficha de producto con imagen por URL, presentación, laboratorio, proveedor,
+  stock, descuentos y reseñas de clientes.
 - Carrito de compras por sesión con control de cantidades.
 - Checkout con datos de entrega, referencia, notas y método de pago
   (efectivo, QR o tarjeta).
 - Envío gratis a partir de **Bs. 150**; caso contrario, **Bs. 10**.
 - Registro e inicio de sesión de clientes.
 - Área de cuenta: perfil editable, historial y detalle de pedidos.
+- Página *Nosotros* con las sucursales activas de la farmacia.
 
-### Panel administrativo
+### Panel administrativo · 10 CRUD completos
+Cada módulo vive en su propia carpeta dentro de `farmacia/cruds/` y ofrece
+listado con búsqueda, filtros, paginación, creación, edición y eliminación:
+
+| # | Módulo | Carpeta | Ruta |
+| --- | --- | --- | --- |
+| 1 | Productos | `crudproductos` | `/admin/productos` |
+| 2 | Categorías | `crudcategorias` | `/admin/categorias` |
+| 3 | Proveedores | `crudproveedores` | `/admin/proveedores` |
+| 4 | Inventario | `crudinventario` | `/admin/inventario` |
+| 5 | Pedidos | `crudpedidos` | `/admin/pedidos` |
+| 6 | Clientes | `crudclientes` | `/admin/usuarios` |
+| 7 | Cupones | `crudcupones` | `/admin/cupones` |
+| 8 | Reseñas | `crudresenas` | `/admin/resenas` |
+| 9 | Carrusel | `crudbanners` | `/admin/carrusel` |
+| 10 | Sucursales | `crudsucursales` | `/admin/sucursales` |
+
 - Dashboard con métricas del mes, gráfico de movimientos de inventario,
   alertas de stock/vencimiento y pedidos recientes.
-- Gestión de productos (crear, editar, activar/desactivar).
-- Gestión de categorías (crear, editar, ordenar y activar/desactivar).
+- Productos con **imagen mediante URL** y vista previa en el formulario.
 - Inventario con ajustes de stock (entradas/salidas) y trazabilidad de movimientos.
-- Gestión de pedidos con cambio de estado y devolución automática de stock al cancelar.
-- Gestión de clientes (activar/desactivar cuentas).
+- Pedidos editables con cálculo automático de totales y devolución de stock al cancelar.
 - Acceso restringido por rol de administrador.
 
 ### API
@@ -64,17 +80,29 @@ ecomerce-farmacia/
 │  ├─ __init__.py          # Fábrica de la app, blueprints, filtros y errores
 │  ├─ config.py            # Configuración y datos institucionales
 │  ├─ extensions.py        # db, migrate, login_manager, csrf
-│  ├─ models.py            # User, Category, Product, Order, OrderItem, StockMovement
-│  ├─ forms.py             # Formularios WTForms
+│  ├─ models.py            # User, Category, Product, Supplier, Order, Coupon, Review, Banner, Branch…
+│  ├─ forms.py             # Formularios de autenticación y checkout
 │  ├─ services.py          # Métricas, alertas y datos del dashboard
 │  ├─ utils.py             # Carrito, formato de dinero, slugs, helpers
 │  ├─ api.py               # API Flask-Ninja + esquemas Pydantic
-│  ├─ cli.py               # Comando `seed` con datos de demostración
+│  ├─ cli.py               # Comandos `seed` y `seed-extra`
 │  ├─ blueprints/
 │  │  ├─ main.py           # Tienda, catálogo, carrito y checkout
 │  │  ├─ auth.py           # Login, registro y logout
 │  │  ├─ account.py        # Cuenta de cliente y pedidos
-│  │  └─ admin.py          # Panel administrativo
+│  │  └─ admin.py          # Dashboard + guard de acceso
+│  ├─ cruds/               # 10 CRUD independientes (rutas + formularios)
+│  │  ├─ common.py         # Guard, paginación y filtros compartidos
+│  │  ├─ crudproductos/
+│  │  ├─ crudcategorias/
+│  │  ├─ crudproveedores/
+│  │  ├─ crudinventario/
+│  │  ├─ crudpedidos/
+│  │  ├─ crudclientes/
+│  │  ├─ crudcupones/
+│  │  ├─ crudresenas/
+│  │  ├─ crudbanners/
+│  │  └─ crudsucursales/
 │  ├─ templates/           # Vistas Jinja2 (main, auth, account, admin, errors)
 │  └─ static/
 │     ├─ css/              # base.css, store.css, admin.css
@@ -171,7 +199,15 @@ DATABASE_URL=postgresql+psycopg://usuario:clave@localhost:5432/aduviri_farmacia
 ```
 
 Esto crea 6 categorías, 38 productos, 8 cuentas y 11 pedidos con movimientos
-de inventario de los últimos 12 meses.
+de inventario de los últimos 12 meses, además de 8 proveedores, 4 cupones,
+8 reseñas, 3 banners de carrusel y 3 sucursales.
+
+Si tu base de datos ya tenía datos de una versión anterior, ejecuta solo los
+datos complementarios (es idempotente y asigna imágenes URL a los productos):
+
+```powershell
+.\.venv\Scripts\flask.exe --app run.py seed-extra
+```
 
 ### 6. Ejecutar la aplicación
 
@@ -227,12 +263,15 @@ datos de demostración:
 ## Reglas de negocio
 
 - **Envío:** Bs. 10; gratis desde Bs. 150 de subtotal.
-- **Stock:** se descuenta al confirmar el pedido y se devuelve al cancelarlo.
+- **Stock:** se descuenta al confirmar el pedido y se devuelve al cancelarlo o eliminarlo.
+- **Pedidos:** se pueden crear y editar desde el panel; el stock se recalcula por diferencia.
 - **Receta:** los pedidos con medicamentos que la requieren piden confirmación
   del cliente al finalizar la compra.
 - **Roles:** solo las cuentas con rol `admin` acceden al panel.
 - **Estados de pedido:** pendiente → preparando → en camino → entregado;
   cancelado disponible mientras el pedido no esté cerrado.
+- **Eliminaciones:** se bloquean las que romperían el historial (productos o
+  categorías con pedidos/productos, proveedores con productos, cuentas con pedidos).
 
 ---
 

@@ -20,6 +20,7 @@ if not exist ".env" copy ".env.example" ".env" >nul
 
 ".venv\Scripts\flask.exe" --app run.py db upgrade
 ".venv\Scripts\flask.exe" --app run.py seed
+".venv\Scripts\flask.exe" --app run.py seed-extra
 
 echo.
 echo Listo. Abre iniciar.bat para levantar la tienda.

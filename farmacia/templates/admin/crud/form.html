@@ -1,0 +1,110 @@
+{# Plantilla genérica de formulario para los 10 CRUD del panel. #}
+{% extends "admin/base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import field_error %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}{{ subtitle }}{% endblock %}
+
+{% block content %}
+<nav class="admin-breadcrumb">
+  <a href="{{ back_url }}">Volver</a>
+  {{ icon('chevron-right', 12) }}
+  <span>{{ title }}</span>
+</nav>
+
+<form method="post" class="product-form" novalidate data-crud-form>
+  {{ form.hidden_tag() }}
+
+  <div class="product-form__main">
+    {% for section in sections %}
+      <section class="panel form-panel">
+        <div class="panel__head">
+          <div>
+            <h2 class="panel__title">{{ section.title }}</h2>
+            {% if section.subtitle %}<p class="panel__sub">{{ section.subtitle }}</p>{% endif %}
+          </div>
+        </div>
+        <div class="panel__body">
+          <div class="form-grid">
+            {% for name in section.fields %}
+              {% set field = form[name] %}
+              {% if field is defined %}
+                {% if field.type == 'BooleanField' %}
+                  <div class="form-group span-2">
+                    <label class="checkbox">
+                      {{ field() }}
+                      <span>{{ field.label.text }}</span>
+                    </label>
+                    {{ field_error(field) }}
+                  </div>
+                {% else %}
+                  <div class="form-group {{ 'span-2' if field.type in ['TextAreaField', 'StringField'] and name in ['name', 'title', 'code', 'description', 'notes', 'address', 'image_url', 'subtitle', 'comment'] }}">
+                    <label class="field-label" for="{{ name }}">{{ field.label.text }}</label>
+                    {% if field.type == 'SelectField' %}
+                      {{ field(class="select" + (" has-error" if field.errors else ""), id=name) }}
+                    {% elif field.type == 'TextAreaField' %}
+                      {{ field(class="textarea" + (" has-error" if field.errors else ""), id=name, rows="4") }}
+                    {% else %}
+                      {{ field(class="input" + (" has-error" if field.errors else ""), id=name) }}
+                    {% endif %}
+                    {{ field_error(field) }}
+                  </div>
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+
+  <aside class="product-form__side">
+    {% if preview_field and form[preview_field] is defined %}
+      <section class="panel form-panel">
+        <div class="panel__head">
+          <div>
+            <h2 class="panel__title">Vista previa</h2>
+            <p class="panel__sub">Así se verá la imagen en la tienda.</p>
+          </div>
+        </div>
+        <div class="panel__body">
+          <div class="image-preview" data-image-preview>
+            {% if form[preview_field].data %}
+              <img src="{{ form[preview_field].data }}" alt="Vista previa" loading="lazy">
+            {% else %}
+              <span>{{ icon('image', 30) }}<small>Pega una URL de imagen</small></span>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if not is_new and record %}
+      <section class="panel form-panel">
+        <div class="panel__head">
+          <div><h2 class="panel__title">Ficha rápida</h2></div>
+        </div>
+        <div class="panel__body">
+          {% if meta %}
+            <div class="meta-list">
+              {% for label, value in meta %}
+                <div><span>{{ label }}</span><strong>{{ value }}</strong></div>
+              {% endfor %}
+            </div>
+          {% endif %}
+          {% if detail_url %}
+            <a class="btn btn--outline btn--block btn--sm" style="margin-top:14px;" href="{{ detail_url }}" target="_blank" rel="noopener">{{ icon('eye', 15) }} Ver en la tienda</a>
+          {% endif %}
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="form-actions">
+      <button class="btn btn--primary btn--block" type="submit">{{ icon('check', 17) }} {{ 'Registrar' if is_new else 'Guardar cambios' }}</button>
+      <a class="btn btn--ghost btn--block" href="{{ back_url }}">Cancelar</a>
+    </section>
+  </aside>
+</form>
+{% endblock %}

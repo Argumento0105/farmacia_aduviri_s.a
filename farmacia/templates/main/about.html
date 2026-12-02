@@ -107,6 +107,35 @@
   </div>
 </section>
 
+<section class="section section--canvas">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Nuestras sucursales</span>
+        <h2>Encuéntranos cerca de ti</h2>
+        <p>Visítanos en cualquiera de nuestros puntos de atención en El Alto.</p>
+      </div>
+    </div>
+    <div class="contact-grid">
+      {% for branch in branches %}
+        <article class="contact-card">
+          {{ icon('map-pin', 23) }}
+          <strong>{{ branch.name }}</strong>
+          <p>{{ branch.address }}</p>
+          {% if branch.schedule %}<p>{{ icon('clock', 13) }} {{ branch.schedule }}</p>{% endif %}
+          {% if branch.phone %}<a href="tel:{{ branch.phone|replace(' ', '') }}">{{ branch.phone }}</a>{% endif %}
+        </article>
+      {% else %}
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <span class="empty-state__icon">{{ icon('map-pin', 26) }}</span>
+          <h3>Pronto abriremos nuevas sucursales</h3>
+          <p>Mientras tanto, atiéndete con nosotros en {{ brand_address }}.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
 <section class="section section--tight">
   <div class="container">
     <div class="content-card" style="display:flex; align-items:center; gap:22px; flex-wrap:wrap; background: var(--brand-50); border-color: #d5ebe3;">

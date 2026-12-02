@@ -1,0 +1,135 @@
+{# Plantilla genérica de listado para los 10 CRUD del panel. #}
+{% extends "admin/base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}{{ subtitle }}{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel__head panel__head--toolbar">
+    <form class="toolbar" method="get" action="{{ url_for(request.endpoint) }}">
+      <div class="search-field">
+        {{ icon('search', 16) }}
+        <input type="search" name="q" value="{{ q }}" placeholder="Buscar {{ read_label }}" aria-label="Buscar {{ read_label }}">
+      </div>
+      {% for filter in filters %}
+        <select class="filter-select" name="{{ filter.name }}" aria-label="{{ filter.label }}" onchange="this.form.submit()">
+          {% for option in filter.options %}
+            <option value="{{ option.value }}" {{ 'selected' if option.value|string == filter.value|string }}>{{ option.label }}</option>
+          {% endfor %}
+        </select>
+      {% endfor %}
+      <button class="btn btn--outline btn--sm" type="submit">{{ icon('filter', 14) }} Filtrar</button>
+      {% if q or filters|selectattr('value')|list %}
+        <a class="btn btn--ghost btn--sm" href="{{ url_for(request.endpoint) }}">Limpiar</a>
+      {% endif %}
+    </form>
+    <div class="crud-toolbar-actions">
+      <span class="toolbar__count">{{ total }} registro{{ '' if total == 1 else 's' }}</span>
+      <a class="btn btn--primary btn--sm" href="{{ create_url }}">{{ icon('plus', 15) }} {{ create_label }}</a>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          {% for column in columns %}<th>{{ column.label }}</th>{% endfor %}
+          <th class="table-actions-head">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            {% for cell in row.cells %}
+              <td>
+                {% if cell.kind == 'media' %}
+                  <div class="table-product">
+                    {% if cell.image %}
+                      <span class="table-product__thumb">
+                        <img src="{{ cell.image }}" alt="" loading="lazy" onerror="this.remove()">
+                        <span class="table-product__fallback">{{ icon(cell.icon or 'package', 20) }}</span>
+                      </span>
+                    {% elif cell.initials %}
+                      <span class="avatar avatar--xs">{{ cell.initials }}</span>
+                    {% else %}
+                      <span class="table-product__icon">{{ icon(cell.icon or 'package', 20) }}</span>
+                    {% endif %}
+                    <div class="table-product__info">
+                      <strong>{{ cell.title }}</strong>
+                      <span>{{ cell.sub }}</span>
+                    </div>
+                  </div>
+                {% elif cell.kind == 'money' %}
+                  <span class="table-strong">{{ cell.value|money }}</span>
+                {% elif cell.kind == 'badge' %}
+                  <span class="badge badge--{{ cell.class }}">{{ cell.label }}</span>
+                {% elif cell.kind == 'date' %}
+                  <span class="table-muted">{{ cell.value|date_label }}</span>
+                {% elif cell.kind == 'stars' %}
+                  <span class="stars" title="{{ cell.value }} de 5">{{ '★' * cell.value }}{{ '☆' * (5 - cell.value) }}</span>
+                {% else %}
+                  <span class="{{ 'table-muted' if cell.muted else '' }}">{{ cell.value }}</span>
+                {% endif %}
+              </td>
+            {% endfor %}
+            <td>
+              <div class="table-actions">
+                {% if row.detail_url %}
+                  <a class="btn-icon" href="{{ row.detail_url }}" title="Ver detalle">{{ icon('eye', 15) }}</a>
+                {% endif %}
+                {% if row.edit_url %}
+                  <a class="btn-icon" href="{{ row.edit_url }}" title="Editar">{{ icon('edit', 15) }}</a>
+                {% endif %}
+                {% if row.delete_url %}
+                  <form action="{{ row.delete_url }}" method="post" data-confirm="{{ row.delete_confirm }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn-icon btn-icon--danger" type="submit" title="Eliminar">{{ icon('trash', 15) }}</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="{{ columns|length + 1 }}" class="table-empty">
+              No se encontraron registros con los filtros seleccionados.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagination.pages > 1 %}
+    <div class="admin-pagination">
+      <span class="admin-pagination__info">Página {{ pagination.page }} de {{ pagination.pages }} · {{ pagination.total }} registro{{ '' if pagination.total == 1 else 's' }}</span>
+      <div class="admin-pagination__links">
+        {% if pagination.has_prev %}
+          <a href="{{ page_url(pagination.prev_num) }}">{{ icon('chevron-left', 15) }}</a>
+        {% else %}
+          <span class="is-disabled">{{ icon('chevron-left', 15) }}</span>
+        {% endif %}
+        {% for number in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+          {% if number %}
+            {% if number == pagination.page %}
+              <span class="is-active">{{ number }}</span>
+            {% else %}
+              <a href="{{ page_url(number) }}">{{ number }}</a>
+            {% endif %}
+          {% else %}
+            <span class="is-disabled">…</span>
+          {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+          <a href="{{ page_url(pagination.next_num) }}">{{ icon('chevron-right', 15) }}</a>
+        {% else %}
+          <span class="is-disabled">{{ icon('chevron-right', 15) }}</span>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

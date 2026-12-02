@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from flask import Flask, render_template
+from flask import Flask, render_template, request, url_for
 from flask_login import current_user
 
 from .config import Config
@@ -64,6 +64,11 @@ def create_app(config: dict | None = None) -> Flask:
     app.register_blueprint(account_bp)
     app.register_blueprint(admin_bp)
 
+    # CRUD del panel: un paquete independiente por módulo.
+    from .cruds import register_cruds
+
+    register_cruds(app)
+
     # API OpenAPI con Flask-Ninja
     from .api import init_api
 
@@ -80,6 +85,13 @@ def create_app(config: dict | None = None) -> Flask:
     app.jinja_env.filters["datetime_label"] = datetime_label
     app.jinja_env.filters["long_date_label"] = long_date_label
     app.jinja_env.globals["order_statuses"] = ORDER_STATUSES
+
+    @app.template_global()
+    def page_url(page: int) -> str:
+        """Mantiene los filtros activos al cambiar de página en un CRUD."""
+        args = request.args.to_dict(flat=True)
+        args["page"] = page
+        return url_for(request.endpoint or "main.index", **args)
 
     @app.context_processor
     def inject_globals():

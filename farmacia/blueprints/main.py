@@ -16,7 +16,7 @@ from sqlalchemy import func, or_, select
 
 from ..extensions import db
 from ..forms import CheckoutForm
-from ..models import Category, Order, OrderItem, Product, StockMovement
+from ..models import Banner, Branch, Category, Order, OrderItem, Product, StockMovement
 from ..utils import (
     cart_details,
     generate_order_code,
@@ -90,6 +90,14 @@ def index():
         select(func.count(Category.id)).where(Category.is_active.is_(True))
     ) or 0
 
+    banners = list(
+        db.session.scalars(
+            select(Banner)
+            .where(Banner.is_active.is_(True))
+            .order_by(Banner.sort_order, Banner.id)
+        ).all()
+    )
+
     return render_template(
         "main/index.html",
         featured=featured,
@@ -97,6 +105,7 @@ def index():
         categories=categories,
         products_total=products_total,
         categories_total=categories_total,
+        banners=banners,
     )
 
 
@@ -380,4 +389,11 @@ def offers():
 
 @main_bp.route("/nosotros")
 def about():
-    return render_template("main/about.html")
+    branches = list(
+        db.session.scalars(
+            select(Branch)
+            .where(Branch.is_active.is_(True))
+            .order_by(Branch.sort_order, Branch.name)
+        ).all()
+    )
+    return render_template("main/about.html", branches=branches)
