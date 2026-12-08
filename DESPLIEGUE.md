@@ -83,12 +83,20 @@ Pulsa el enlace **WSGI configuration file** (abre
 pega esto:
 
 ```python
+import glob
 import os
 import sys
 
 PROJECT_DIR = os.path.expanduser("~/farmacia_aduviri_s.a")
-if PROJECT_DIR not in sys.path:
-    sys.path.insert(0, PROJECT_DIR)
+VENV_DIR = os.path.expanduser("~/.virtualenvs/farmacia-venv")
+
+paths = [PROJECT_DIR]
+paths += glob.glob(os.path.join(VENV_DIR, "lib", "python*", "site-packages"))
+paths += glob.glob(os.path.join(VENV_DIR, "lib64", "python*", "site-packages"))
+
+for path in paths:
+    if path not in sys.path:
+        sys.path.insert(0, path)
 
 os.chdir(PROJECT_DIR)
 
@@ -100,6 +108,11 @@ from farmacia import create_app
 
 application = create_app()
 ```
+
+> Este WSGI agrega también el `site-packages` del entorno virtual. Es la
+> solución cuando PythonAnywhere muestra
+> `ModuleNotFoundError: No module named 'flask_ninja'` aunque el virtualenv
+> esté configurado en la pestaña Web.
 
 Guarda el archivo. (El mismo contenido está en
 `deploy/pythonanywhere_wsgi.py`.)
