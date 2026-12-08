@@ -10,6 +10,16 @@
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
+# Protección: este script debe correr en la consola Linux de PythonAnywhere.
+case "$(uname -s 2>/dev/null || echo desconocido)" in
+  MINGW*|MSYS*|CYGWIN*)
+    echo "ERROR: estás en una terminal de Windows (Git Bash/MSYS)." >&2
+    echo "Este script debe ejecutarse en la consola Bash de PythonAnywhere:" >&2
+    echo "  https://www.pythonanywhere.com/user/TU_USUARIO/consoles/" >&2
+    exit 1
+    ;;
+esac
+
 REPO_URL="${REPO_URL:-https://github.com/Argumento0105/farmacia_aduviri_s.a.git}"
 PROJECT_DIR="${PROJECT_DIR:-$HOME/farmacia_aduviri_s.a}"
 VENV_NAME="${VENV_NAME:-farmacia-venv}"

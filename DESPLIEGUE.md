@@ -23,7 +23,12 @@ datos de demostración.
 
 ## 2. Publicar el código (automático)
 
-En el panel de PythonAnywhere abre **Consolas → Bash** y pega estos dos comandos:
+> **Importante:** estos comandos se ejecutan en la **consola Bash de
+> PythonAnywhere** (en el navegador), no en PowerShell, CMD ni Git Bash de tu
+> PC. Sabrás que estás en el lugar correcto porque el prompt se ve así:
+> `DEXTER507@pythonanywhere:~$`.
+
+En el panel de PythonAnywhere abre **Consoles → Bash** y pega estos dos comandos:
 
 ```bash
 git clone https://github.com/Argumento0105/farmacia_aduviri_s.a.git ~/farmacia_aduviri_s.a
