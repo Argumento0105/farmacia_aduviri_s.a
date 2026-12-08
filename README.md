@@ -209,6 +209,23 @@ datos complementarios (es idempotente y asigna imágenes URL a los productos):
 .\.venv\Scripts\flask.exe --app run.py seed-extra
 ```
 
+### 5.1. Exportar el esquema para diagramas
+
+Genera el SQL del esquema, un volcado completo y dos copias de la base SQLite:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\exportar_bd.py
+```
+
+Los archivos quedan en `docs/bd/`:
+
+| Archivo | Uso |
+| --- | --- |
+| `esquema.sql` | Pegar en drawSQL, dbdiagram, DBeaver, etc. para dibujar el modelo |
+| `farmacia-demo-datos.sql` | Esquema + datos para importar en otro motor |
+| `farmacia-demo.sqlite` | Abrir con DB Browser for SQLite o SQLiteStudio |
+| `farmacia-esquema.sqlite` | Base vacía, solo con las 11 tablas |
+
 ### 6. Ejecutar la aplicación
 
 ```powershell

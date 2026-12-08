@@ -19,6 +19,10 @@ instance/
 *.db
 *.sqlite3
 
+# Respaldos locales para diagramas (no versionar datos de demostración)
+docs/bd/*.sqlite
+docs/bd/*-datos.sql
+
 # Migraciones generadas automáticamente por el editor
 *.log
 
