@@ -1,0 +1,2 @@
+# Los scripts de despliegue deben conservar finales de línea LF en Linux.
+*.sh text eol=lf

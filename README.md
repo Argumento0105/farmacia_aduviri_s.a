@@ -301,6 +301,19 @@ Recuerda:
 - Ejecutar `flask db upgrade` en el despliegue.
 - Usar PostgreSQL para cargas reales.
 
+### Publicar gratis en PythonAnywhere
+
+La guía paso a paso, con los scripts listos, está en
+[`DESPLIEGUE.md`](DESPLIEGUE.md). Resumen:
+
+```bash
+git clone https://github.com/Argumento0105/farmacia_aduviri_s.a.git ~/farmacia_aduviri_s.a
+bash ~/farmacia_aduviri_s.a/deploy/pythonanywhere.sh
+```
+
+El script crea el entorno virtual, instala dependencias, genera el `.env`,
+aplica las migraciones y carga los datos de demostración.
+
 ---
 
 ## Créditos
