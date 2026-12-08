@@ -110,7 +110,13 @@ En la sección **Static files** agrega una fila:
 Esto permite que PythonAnywhere sirva CSS, JavaScript e imágenes sin consumir
 tiempo de CPU de la aplicación.
 
-### 3.4. Recargar
+### 3.4. Forzar HTTPS
+
+En la sección **Security** de la pestaña **Web**, activa **Force HTTPS**. El
+`.env` generado por el script ya configura la cookie de sesión como `Secure`,
+así que la aplicación debe abrirse siempre por `https://`.
+
+### 3.5. Recargar
 
 Pulsa el botón verde **Reload** y abre:
 
