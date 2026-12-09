@@ -23,10 +23,29 @@ from .utils import (
 def normalize_database_url(url: str) -> str:
     """Adapta la URL de conexión que entregan Render y Neon a SQLAlchemy 2.
 
+    Tolera los errores de copiado más habituales al pegar la variable en un
+    panel web (comillas, espacios, el nombre de la variable incluido).
+
     - ``postgres://`` (prefijo antiguo de Render) se traduce a ``postgresql+psycopg://``.
     - ``postgresql://`` se fuerza al driver psycopg 3.
     - Se exige TLS cuando la base no está en localhost.
     """
+    url = (url or "").strip()
+
+    # Comillas alrededor del valor: DATABASE_URL="postgresql://..."
+    for comilla in ('"', "'"):
+        if len(url) > 1 and url.startswith(comilla) and url.endswith(comilla):
+            url = url[1:-1].strip()
+
+    # Pegado accidental del par completo: DATABASE_URL=postgresql://...
+    if "://" in url and "=" in url:
+        prefijo, resto = url.split("=", 1)
+        if prefijo.strip().upper().startswith("DATABASE_URL"):
+            url = resto.strip().strip('"').strip("'")
+
+    if not url:
+        raise ValueError("DATABASE_URL está vacía.")
+
     if url.startswith("postgres://"):
         url = "postgresql+psycopg://" + url[len("postgres://") :]
     elif url.startswith("postgresql://"):
@@ -37,6 +56,12 @@ def normalize_database_url(url: str) -> str:
         if not is_local:
             separator = "&" if "?" in url else "?"
             url = f"{url}{separator}sslmode=require"
+
+    if "://" not in url:
+        raise ValueError(
+            "DATABASE_URL no parece una URL de conexión válida. "
+            "Debe empezar por postgresql:// (sin comillas ni espacios)."
+        )
     return url
 
 
@@ -49,10 +74,19 @@ def create_app(config: dict | None = None) -> Flask:
     # Base de datos: SQLite local por defecto, PostgreSQL opcional por variable.
     if not app.config.get("SQLALCHEMY_DATABASE_URI"):
         database_url = os.getenv("DATABASE_URL")
-        if not database_url:
+        if not database_url or not database_url.strip():
+            if os.getenv("RENDER"):
+                raise RuntimeError(
+                    "Falta DATABASE_URL. Configura la cadena de Neon (la que lleva "
+                    "-pooler) en Render > Environment. SQLite no sirve aquí porque "
+                    "el disco de Render es temporal."
+                )
             db_path = Path(app.instance_path) / "farmacia.db"
             database_url = f"sqlite:///{db_path.as_posix()}"
-        app.config["SQLALCHEMY_DATABASE_URI"] = normalize_database_url(database_url)
+        try:
+            app.config["SQLALCHEMY_DATABASE_URI"] = normalize_database_url(database_url)
+        except ValueError as exc:
+            raise RuntimeError(f"DATABASE_URL inválida: {exc}") from exc
 
     # Ajustes de conexión para PostgreSQL (Neon): el pooler (PgBouncer en modo
     # transacción) no admite sentencias preparadas con nombre, y el compute se

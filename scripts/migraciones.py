@@ -25,18 +25,20 @@ sys.path.insert(0, str(ROOT))
 from dotenv import load_dotenv  # noqa: E402
 from flask_migrate import current, upgrade  # noqa: E402
 
-from farmacia import create_app, normalize_database_url  # noqa: E402
+from farmacia import create_app  # noqa: E402
 
 load_dotenv(ROOT / ".env")
 
 # Debe ocurrir antes de crear la app: create_app() lee DATABASE_URL.
-if os.getenv("DATABASE_URL_UNPOOLED"):
-    os.environ["DATABASE_URL"] = os.environ["DATABASE_URL_UNPOOLED"]
+directa = (os.getenv("DATABASE_URL_UNPOOLED") or "").strip()
+if directa:
+    os.environ["DATABASE_URL"] = directa
 
-app = create_app()
-app.config["SQLALCHEMY_DATABASE_URI"] = normalize_database_url(
-    os.environ["DATABASE_URL"]
-)
+try:
+    app = create_app()
+except Exception as exc:  # noqa: BLE001 - queremos un mensaje legible en Render
+    print(f"\n[ERROR] No se pudo iniciar la aplicación: {exc}\n")
+    raise SystemExit(1) from exc
 
 
 def main() -> int:
@@ -49,9 +51,8 @@ def main() -> int:
     args = parser.parse_args()
 
     destino = app.config["SQLALCHEMY_DATABASE_URI"]
-    directa = "-pooler" not in destino
     print(f"Base de datos : {destino.split('@')[-1]}")
-    print(f"Conexion      : {'directa' if directa else 'pooler'}")
+    print(f"Conexion      : {'directa' if '-pooler' not in destino else 'pooler'}")
 
     with app.app_context():
         if args.revision:

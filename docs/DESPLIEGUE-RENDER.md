@@ -228,6 +228,7 @@ se ejecuta en el arranque).
 
 | Síntoma | Causa y solución |
 |---|---|
+| `Could not parse SQLAlchemy URL` | La variable se pegó **con comillas** (`"postgresql://..."`) o con el nombre incluido. Pega solo la cadena. La app ya lo tolera desde la última versión |
 | `ModuleNotFoundError: psycopg` | Falta `psycopg[binary]` en `requirements.txt` o el servicio no se reconstruyó |
 | `password authentication failed` | La URL de Neon está incompleta o le falta `?sslmode=require` |
 | `relation "users" does not exist` | No se ejecutó `flask db upgrade` |
