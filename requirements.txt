@@ -10,3 +10,9 @@ email-validator==2.4.0
 
 # Servidor WSGI para ejecucion nativa en Windows
 waitress==3.0.2
+
+# Despliegue en la nube (Render). Gunicorn no corre en Windows, se omite ahi.
+gunicorn==23.0.0; sys_platform != "win32"
+
+# Driver PostgreSQL (Neon / Render Postgres)
+psycopg[binary]==3.2.13

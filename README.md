@@ -331,6 +331,23 @@ bash ~/farmacia_aduviri_s.a/deploy/pythonanywhere.sh
 El script crea el entorno virtual, instala dependencias, genera el `.env`,
 aplica las migraciones y carga los datos de demostración.
 
+### Publicar gratis y permanente en Render + Neon
+
+Render (plan Free) para la aplicación y Neon (plan Free) para PostgreSQL: sin
+caducidad y sin pagar. La guía completa está en
+[`docs/DESPLIEGUE-RENDER.md`](docs/DESPLIEGUE-RENDER.md) y el despliegue se define
+en [`render.yaml`](render.yaml).
+
+```powershell
+# Crear el esquema y copiar los datos locales a Neon
+$env:DATABASE_URL = "postgresql://...neon.tech/neondb?sslmode=require"
+flask --app run.py db upgrade
+python scripts/importar_a_postgres.py --reemplazar
+```
+
+La aplicación detecta `DATABASE_URL` automáticamente; si no existe, usa SQLite
+local en `instance/farmacia.db`.
+
 ---
 
 ## Créditos

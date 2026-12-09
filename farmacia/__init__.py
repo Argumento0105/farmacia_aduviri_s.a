@@ -20,6 +20,26 @@ from .utils import (
 )
 
 
+def normalize_database_url(url: str) -> str:
+    """Adapta la URL de conexión que entregan Render y Neon a SQLAlchemy 2.
+
+    - ``postgres://`` (prefijo antiguo de Render) se traduce a ``postgresql+psycopg://``.
+    - ``postgresql://`` se fuerza al driver psycopg 3.
+    - Se exige TLS cuando la base no está en localhost.
+    """
+    if url.startswith("postgres://"):
+        url = "postgresql+psycopg://" + url[len("postgres://") :]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://") :]
+
+    if url.startswith("postgresql+psycopg://") and "sslmode=" not in url:
+        is_local = any(host in url for host in ("@localhost", "@127.0.0.1", "@db:"))
+        if not is_local:
+            separator = "&" if "?" in url else "?"
+            url = f"{url}{separator}sslmode=require"
+    return url
+
+
 def create_app(config: dict | None = None) -> Flask:
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(Config)
@@ -32,7 +52,7 @@ def create_app(config: dict | None = None) -> Flask:
         if not database_url:
             db_path = Path(app.instance_path) / "farmacia.db"
             database_url = f"sqlite:///{db_path.as_posix()}"
-        app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+        app.config["SQLALCHEMY_DATABASE_URI"] = normalize_database_url(database_url)
 
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
 

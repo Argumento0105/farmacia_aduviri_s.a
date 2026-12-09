@@ -1,0 +1,26 @@
+# Despliegue gratuito y permanente de Farmacias Aduviri en Render.
+# Base de datos: PostgreSQL externo en Neon (no caduca).
+# Guia paso a paso: docs/DESPLIEGUE-RENDER.md
+services:
+  - type: web
+    name: farmacia-aduviri
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask --app run.py db upgrade && gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 run:app
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: FLASK_DEBUG
+        value: "0"
+      # Se pega a mano en el panel de Render con la cadena de conexion de Neon.
+      - key: DATABASE_URL
+        sync: false
