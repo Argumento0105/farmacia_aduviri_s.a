@@ -9,7 +9,7 @@ services:
     region: oregon
     branch: main
     buildCommand: pip install -r requirements.txt
-    startCommand: flask --app run.py db upgrade && gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 run:app
+    startCommand: python scripts/migraciones.py && gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 run:app
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
@@ -23,4 +23,7 @@ services:
         value: "0"
       # Se pega a mano en el panel de Render con la cadena de conexion de Neon.
       - key: DATABASE_URL
+        sync: false
+      # Conexion directa (sin -pooler) solo para las migraciones.
+      - key: DATABASE_URL_UNPOOLED
         sync: false

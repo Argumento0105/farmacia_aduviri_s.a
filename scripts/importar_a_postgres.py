@@ -79,6 +79,8 @@ def copiar(origen: sqlite3.Connection, destino, reemplazar: bool) -> None:
         fila[0]
         for fila in origen.execute("SELECT name FROM sqlite_master WHERE type='table'")
     }
+    # alembic_version es estado de las migraciones, no datos de la aplicación.
+    tablas_origen.discard("alembic_version")
 
     with destino.begin() as conexion:
         if reemplazar:

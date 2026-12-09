@@ -54,6 +54,16 @@ def create_app(config: dict | None = None) -> Flask:
             database_url = f"sqlite:///{db_path.as_posix()}"
         app.config["SQLALCHEMY_DATABASE_URI"] = normalize_database_url(database_url)
 
+    # Ajustes de conexión para PostgreSQL (Neon): el pooler (PgBouncer en modo
+    # transacción) no admite sentencias preparadas con nombre, y el compute se
+    # suspende por inactividad, así que conviene reciclar el pool.
+    if app.config["SQLALCHEMY_DATABASE_URI"].startswith("postgresql+psycopg"):
+        opciones = dict(app.config.get("SQLALCHEMY_ENGINE_OPTIONS") or {})
+        opciones.setdefault("pool_pre_ping", True)
+        opciones.setdefault("pool_recycle", 300)
+        opciones.setdefault("connect_args", {})["prepare_threshold"] = None
+        app.config["SQLALCHEMY_ENGINE_OPTIONS"] = opciones
+
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
 
     # Extensiones
