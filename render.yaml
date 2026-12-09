@@ -6,7 +6,7 @@ services:
     name: farmacia-aduviri
     runtime: python
     plan: free
-    region: oregon
+    region: ohio
     branch: main
     buildCommand: pip install -r requirements.txt
     startCommand: python scripts/migraciones.py && gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 run:app

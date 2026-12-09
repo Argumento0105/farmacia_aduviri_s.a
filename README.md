@@ -341,7 +341,7 @@ en [`render.yaml`](render.yaml).
 ```powershell
 # Crear el esquema y copiar los datos locales a Neon
 $env:DATABASE_URL = "postgresql://...neon.tech/neondb?sslmode=require"
-flask --app run.py db upgrade
+python scripts/migraciones.py
 python scripts/importar_a_postgres.py --reemplazar
 ```
 

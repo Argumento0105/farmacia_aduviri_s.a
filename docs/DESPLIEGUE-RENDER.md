@@ -37,6 +37,38 @@ Archivos ya preparados en el repositorio:
 
 4. No hace falta crear tablas a mano: el paso 3 las crea solas.
 
+### Paso 1 alternativo · Con el CLI de Neon
+
+Si prefieres hacerlo desde la terminal (es lo que quedó configurado en este
+repositorio):
+
+```bash
+npm i -g neon@latest
+neon login                       # abre el navegador
+neon init -y --org-id <org-id> --project-id <project-id> \
+  --branch production --services postgres
+neon deploy
+```
+
+Esto crea `neon.ts`, vincula el proyecto (carpeta `.neon/`, ignorada por git) y
+escribe en `.env`:
+
+| Variable | Uso |
+|---|---|
+| `DATABASE_URL` | Cadena con `-pooler`. La usa la aplicación |
+| `DATABASE_URL_UNPOOLED` | Conexión directa. La usan las migraciones |
+
+> El CLI también instala plugins y skills para agentes de IA y crea un
+> `package.json` con `@neon/config`. No afecta a la app de Python: solo sirve para
+> volver a ejecutar `neon deploy`.
+
+Con los datos ya en `.env`, aplica el esquema y copia la información:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\migraciones.py
+.\.venv\Scripts\python.exe scripts\importar_a_postgres.py --reemplazar
+```
+
 ## Paso 2 · Publicar la aplicación en Render
 
 1. Entra a <https://render.com> y registra la cuenta con GitHub.
@@ -52,18 +84,24 @@ Si prefieres configurarlo a mano (**New → Web Service**):
 |---|---|
 | Runtime | Python 3 |
 | Build Command | `pip install -r requirements.txt` |
-| Start Command | `flask --app run.py db upgrade && gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 run:app` |
+| Start Command | `python scripts/migraciones.py && gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 run:app` |
 | Health Check Path | `/api/health` |
 
 Variables de entorno:
 
 ```
-DATABASE_URL          = <cadena de Neon>
+DATABASE_URL          = <cadena de Neon con -pooler>
+DATABASE_URL_UNPOOLED = <cadena de Neon sin -pooler>
 SECRET_KEY            = <cadena larga y aleatoria>
 SESSION_COOKIE_SECURE = 1
 PYTHON_VERSION        = 3.12.8
 FLASK_DEBUG           = 0
 ```
+
+Toda la app consulta por `DATABASE_URL` (la del pooler), que soporta mejor la
+concurrencia. `scripts/migraciones.py` cambia solo para las migraciones a
+`DATABASE_URL_UNPOOLED`, porque PgBouncer en modo transacción no admite las
+operaciones de sesión que necesita Alembic.
 
 `SECRET_KEY` puedes generarla así:
 
@@ -71,7 +109,7 @@ FLASK_DEBUG           = 0
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-El comando de arranque ya ejecuta `flask db upgrade` en cada despliegue, así que
+El comando de arranque ya ejecuta `scripts/migraciones.py` en cada despliegue, así que
 el esquema de la base se mantiene solo.
 
 ## Paso 3 · Cargar los datos
@@ -97,8 +135,8 @@ Desde tu computadora, en la raíz del proyecto, apuntando a Neon:
 ```powershell
 $env:DATABASE_URL = "postgresql://...neon.tech/neondb?sslmode=require"
 
-# 1. Crear el esquema en Neon
-.\.venv\Scripts\python.exe -m flask --app run.py db upgrade
+# 1. Crear el esquema en Neon (conexión directa)
+.\.venv\Scripts\python.exe scripts\migraciones.py
 
 # 2. Copiar las 11 tablas (con --reemplazar si ya hay algo)
 .\.venv\Scripts\python.exe scripts\importar_a_postgres.py --reemplazar
